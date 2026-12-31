@@ -7,6 +7,7 @@ A Claude Code plugin whose skills are measured before they are published. Read `
 - Validate the marketplace: `claude plugin validate --strict .`
 - Validate the plugin: `claude plugin validate --strict ./plugins/field-kit`
 - Run the script tests: `python3 -m unittest discover -s scripts`
+- Run the eval runner's tests: `python3 -m unittest discover -s evals`
 - Update the roadmap after committing: `python3 scripts/sync_roadmap.py`
 
 ## Commits
