@@ -19,6 +19,16 @@ Many skill collections ask you to trust that a skill helps. Here, each skill is 
 | Review agent | Reviews changes in a separate context, without editing files |
 | CLAUDE.md templates | Next.js, FastAPI and Spring Boot, with a reason for each rule |
 
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install field-kit --marketplace erenkya/claude-code-field-kit
+```
+
+It installs today, but it is an empty plugin until the first skill lands in v0.1.0.
+
 ## How it is tested
 
 1. Write a small project with planted problems, plus safe code that looks risky.

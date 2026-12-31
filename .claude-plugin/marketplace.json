@@ -1,0 +1,12 @@
+{
+  "name": "erenkya",
+  "description": "Claude Code plugins by Eren Kaya",
+  "owner": { "name": "Eren Kaya", "url": "https://github.com/erenkya" },
+  "plugins": [
+    {
+      "name": "field-kit",
+      "source": "./plugins/field-kit",
+      "description": "Skills, hooks and a review agent, each measured with and without it"
+    }
+  ]
+}
