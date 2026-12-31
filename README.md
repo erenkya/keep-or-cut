@@ -22,8 +22,8 @@ It never deletes or changes a skill. That stays your decision.
 You need Python 3.9 or later and [Claude Code](https://code.claude.com/docs), signed in. There is nothing else to install.
 
 ```
-git clone https://github.com/erenkya/claude-code-field-kit
-cd claude-code-field-kit
+git clone https://github.com/erenkya/keep-or-cut
+cd keep-or-cut
 ```
 
 Start with the two example skills:
@@ -50,7 +50,7 @@ It uses your own Claude usage. With the default settings, one skill takes 1 call
 
 1. Each try starts in a new, empty folder with only the files the task needs.
 2. Your other skills, settings and MCP servers are left out, so only one thing changes.
-3. A second Claude call checks the work against a list. It isn't told whether the skill was there.
+3. A second Claude call compares the work with the starting files and a list of checks. It isn't told whether the skill was there.
 4. A gap of 15 percentage points or more counts as a clear difference.
 
 ## What it can't tell you
