@@ -2,18 +2,23 @@
 
 import importlib
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
-
-from run import endpoint_key
 
 try:
     from fastapi.testclient import TestClient
 except ImportError as error:
     raise unittest.SkipTest("needs fastapi and httpx") from error
 
-TASK = Path(__file__).parent / "tasks" / "api-auth-audit"
+TASK = Path(__file__).parent.parent / "examples" / "auth-audit"
+
+
+def endpoint_key(method, path):
+    return f"{method.upper()} {re.sub(r'{[^}]*}', '{}', path)}"
+
+
 EXPECTED = {
     endpoint_key(p["method"], p["path"])
     for p in json.loads((TASK / "expected.json").read_text())["problems"]
