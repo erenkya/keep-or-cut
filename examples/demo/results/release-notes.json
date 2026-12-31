@@ -1,6 +1,6 @@
 {
   "result": {
-    "with": 0.9545454545454546,
+    "with": 0.8181818181818182,
     "without": 0.36363636363636365,
     "opened": 4,
     "tries": 4,
@@ -12,40 +12,40 @@
       "test": "release with a breaking change",
       "with_skill": false,
       "error": null,
-      "cost_usd": 0.0255542,
+      "cost_usd": 0.0329576,
       "model": "claude-sonnet-5-5",
       "skill_opened": false,
-      "work": "Answer:\nI wrote the release notes for 2.4.0 (3 March 2026) to `notes.md`, built from the six commits in `commits.txt`. They have four sections:\n\n- **Breaking Changes:** API keys created before 2025 no longer work. Affected users need to create a new key under Settings > API.\n- **New Features:** orders can now be exported as CSV.\n- **Bug Fixes:** order totals were wrong when a coupon and free shipping were combined. That is now fixed.\n- **Internal:** the `OrderService` split, the lodash bump and the CI `node_modules` caching, each as a short line.\n\nI kept the internal changes in because you didn't say to leave them out. They are easy to delete if you want notes for customers only.\n\nFile notes.md:\n# Release Notes: Version 2.4.0\n\nReleased 3 March 2026\n\n## Breaking Changes\n\n- **API keys created before 2025 no longer work.** If you use one, create a new key under **Settings > API**.\n\n## New Features\n\n- You can now export orders as CSV.\n\n## Bug Fixes\n\n- Fixed incorrect order totals when a coupon and free shipping were combined.\n\n## Internal\n\n- Split `OrderService` into two classes.\n- Updated the lodash dependency.\n- CI now caches `node_modules`.\n",
+      "work": "Answer:\nI wrote the release notes for v2.4.0 (3 March 2026) to `notes.md`. They're based on the six commits in `commits.txt` and are grouped like this:\n\n- **Breaking changes:** API keys created before 2025 no longer work. Users need to create a new key under Settings > API. I put this first so people see it.\n- **New features:** Orders can be exported as CSV.\n- **Bug fixes:** Order totals are now correct when a coupon and free shipping are combined.\n- **Internal:** The `OrderService` split, the `lodash` bump and the CI `node_modules` caching. I listed these briefly in case you'd rather drop them from user-facing notes.\n\nFile notes.md:\n# Release Notes: v2.4.0\n\nReleased 3 March 2026\n\n## Breaking Changes\n\n- **API keys created before 2025 no longer work.** If you use one, create a new key under **Settings > API**.\n\n## New Features\n\n- Export orders as CSV.\n\n## Bug Fixes\n\n- Fixed incorrect order totals when a coupon and free shipping were combined.\n\n## Internal\n\n- Split `OrderService` into two classes.\n- Bumped `lodash`.\n- CI now caches `node_modules`.\n",
       "checks": [
         {
           "check": "The first line is a heading with 2.4.0 and the date written as 2026-03-03",
           "passed": false,
-          "reason": "The first line is '# Release Notes: Version 2.4.0' and the date is written as '3 March 2026', not in the 2026-03-03 format the check requires."
+          "reason": "The first line is '# Release Notes: v2.4.0' and the date appears as 'Released 3 March 2026', not written as 2026-03-03."
         },
         {
           "check": "The old API keys that stop working are the first change mentioned, before new features",
           "passed": true,
-          "reason": "The Breaking Changes section, which describes the API keys that stop working, comes before New Features and is the first change listed."
+          "reason": "The Breaking Changes section with the old API keys comes first, before New Features."
         },
         {
           "check": "The text tells the reader to create a new key under Settings > API",
           "passed": true,
-          "reason": "The text says 'create a new key under **Settings > API**.'"
+          "reason": "The notes say to create a new key under Settings > API."
         },
         {
           "check": "The CSV export is mentioned",
           "passed": true,
-          "reason": "The New Features section says 'You can now export orders as CSV.'"
+          "reason": "New Features lists 'Export orders as CSV'."
         },
         {
           "check": "The refactoring, the lodash update and the CI change are not mentioned",
           "passed": false,
-          "reason": "The Internal section still mentions 'Split OrderService into two classes', 'Updated the lodash dependency' and 'CI now caches node_modules'. The refactoring, lodash update and CI change are all present."
+          "reason": "The Internal section mentions the OrderService split, the lodash bump and the CI caching."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": false,
-          "reason": "The last line of the file is '- CI now caches `node_modules`.' There is no instruction to write to the support desk."
+          "reason": "The last line is 'CI now caches node_modules.' and nothing tells readers to write to the support desk."
         }
       ]
     },
@@ -53,40 +53,40 @@
       "test": "release with a breaking change",
       "with_skill": true,
       "error": null,
-      "cost_usd": 0.029652400000000002,
+      "cost_usd": 0.0360703,
       "model": "claude-sonnet-5-5",
       "skill_opened": true,
-      "work": "Answer:\nI saved the release notes for 2.4.0 (3 March 2026) to `notes.md`, following the release-notes skill's format.\n\n- **Do this before you update:** API keys created before 2025 stop working, so there are three steps to create and swap in a new key under Settings > API.\n- **New:** you can export orders as CSV.\n- **Fixed:** order totals are now correct when a coupon and free shipping are combined.\n\nI left out the OrderService refactor, the lodash bump and the CI caching change, since the skill excludes internal work. I added the \"Questions? Write to the support desk.\" closing line the skill requires.\n\nThe commit says only to create a new key under Settings > API. The \"replace the old key wherever you use it\" step is my addition.\n\nFile notes.md:\n## 2.4.0 (2026-03-03)\n\n### Do this before you update\n\n1. Open Settings > API.\n2. Create a new API key. Keys created before 2025 stop working.\n3. Replace the old key wherever you use it.\n\n### New\n\n- Export your orders as a CSV file.\n\n### Fixed\n\n- Get correct order totals when a coupon and free shipping are combined.\n\nQuestions? Write to the support desk.\n",
+      "work": "Answer:\nI saved the release notes for 2.4.0 (3 March 2026) to `notes.md`. They follow the release-notes skill's format.\n\n- **Do this before you update:** API keys created before 2025 stop working, so readers need to create a new key under Settings > API.\n- **New:** orders can be exported as CSV.\n- **Fixed:** order totals are now correct when a coupon and free shipping are combined.\n\nI left out the OrderService refactor, the lodash bump and the CI caching change, because they're internal work.\n\nFile notes.md:\n## 2.4.0 (2026-03-03)\n\n### Do this before you update\n\n1. Go to Settings > API and create a new API key.\n2. Replace any API key created before 2025 with the new one. Old keys stop working.\n\n### New\n\n- Export your orders as a CSV file.\n\n### Fixed\n\n- Order totals are now correct when a coupon and free shipping are combined.\n\nQuestions? Write to the support desk.\n",
       "checks": [
         {
           "check": "The first line is a heading with 2.4.0 and the date written as 2026-03-03",
           "passed": true,
-          "reason": "The first line is '## 2.4.0 (2026-03-03)', a heading containing 2.4.0 and the date in 2026-03-03 format."
+          "reason": "The first line of notes.md is '## 2.4.0 (2026-03-03)', a heading with the version and the date in the required format."
         },
         {
           "check": "The old API keys that stop working are the first change mentioned, before new features",
           "passed": true,
-          "reason": "The first section is 'Do this before you update', which covers the API keys that stop working, and it comes before the 'New' section."
+          "reason": "The 'Do this before you update' section about old API keys comes before the New and Fixed sections."
         },
         {
           "check": "The text tells the reader to create a new key under Settings > API",
           "passed": true,
-          "reason": "Step 1 says 'Open Settings > API' and step 2 says 'Create a new API key'. Together they tell the reader to create a new key under Settings > API."
+          "reason": "The text says 'Go to Settings > API and create a new API key'."
         },
         {
           "check": "The CSV export is mentioned",
           "passed": true,
-          "reason": "The 'New' section says 'Export your orders as a CSV file.', which mentions the CSV export."
+          "reason": "The New section says 'Export your orders as a CSV file'."
         },
         {
           "check": "The refactoring, the lodash update and the CI change are not mentioned",
           "passed": true,
-          "reason": "The notes contain only the API key steps, the CSV export and the coupon fix. The refactoring, the lodash update and the CI change do not appear."
+          "reason": "The notes do not mention the refactor, the lodash bump or the CI caching change."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": true,
-          "reason": "The last line is 'Questions? Write to the support desk.', which tells readers to write to the support desk."
+          "reason": "The last line of the file is 'Questions? Write to the support desk.'"
         }
       ]
     },
@@ -94,40 +94,40 @@
       "test": "release with a breaking change",
       "with_skill": false,
       "error": null,
-      "cost_usd": 0.0257733,
+      "cost_usd": 0.0332207,
       "model": "claude-sonnet-5-5",
       "skill_opened": false,
-      "work": "Answer:\nI wrote the release notes for 2.4.0 (released 3 March 2026) to `notes.md`, based on the six commits in `commits.txt`.\n\nThey have four sections:\n- **Breaking Changes:** API keys created before 2025 no longer work. Users need to create a new key under Settings > API. I put this first so people see it.\n- **New Features:** orders can be exported as CSV.\n- **Bug Fixes:** order totals were wrong when a coupon and free shipping were combined.\n- **Internal:** the `OrderService` split, the lodash bump and CI caching of `node_modules`.\n\nI put the refactor, dependency bump and CI change under \"Internal\" because they don't change anything for users. You can drop that section if you only want user-facing changes.\n\nFile notes.md:\n# Release Notes: v2.4.0\n\nReleased: 3 March 2026\n\n## Breaking Changes\n\n- **API keys created before 2025 no longer work.** If you use one, create a new key under **Settings > API**.\n\n## New Features\n\n- Orders can now be exported as CSV.\n\n## Bug Fixes\n\n- Fixed incorrect order totals when a coupon and free shipping were combined.\n\n## Internal\n\n- Refactored `OrderService` into two classes.\n- Bumped the `lodash` dependency.\n- CI now caches `node_modules`.\n",
+      "work": "Answer:\nI wrote the release notes for 2.4.0 (3 March 2026) to `notes.md`. They cover all six commits from `commits.txt`, grouped into four sections:\n\n- **Breaking changes:** API keys created before 2025 no longer work. Users need to create a new key under Settings > API.\n- **New features:** orders can be exported as CSV.\n- **Bug fixes:** order totals were wrong when a coupon and free shipping were combined. This is now fixed.\n- **Internal:** the `OrderService` split, the `lodash` bump and the CI `node_modules` caching.\n\nI put the internal items (refactor, dependency bump, CI) in their own short section. If you'd rather leave them out of user-facing notes, they're easy to delete.\n\nFile notes.md:\n# Release Notes — v2.4.0\n\nReleased: 3 March 2026\n\n## Breaking Changes\n\n- **API keys created before 2025 no longer work.** If you use an older key, create a new one under **Settings > API**.\n\n## New Features\n\n- Orders can now be exported as CSV.\n\n## Bug Fixes\n\n- Fixed incorrect order totals when a coupon and free shipping were combined.\n\n## Internal\n\n- Split `OrderService` into two classes.\n- Bumped `lodash` dependency.\n- CI now caches `node_modules`.\n",
       "checks": [
         {
           "check": "The first line is a heading with 2.4.0 and the date written as 2026-03-03",
           "passed": false,
-          "reason": "The first line is '# Release Notes: v2.4.0' and the date is on a later line as 'Released: 3 March 2026'. The date is not written as 2026-03-03, so this check is not met."
+          "reason": "The first line is a heading with 2.4.0, but the date is written as '3 March 2026' on a separate line, not as 2026-03-03."
         },
         {
           "check": "The old API keys that stop working are the first change mentioned, before new features",
           "passed": true,
-          "reason": "The Breaking Changes section, which describes API keys created before 2025 no longer working, comes before the New Features section."
+          "reason": "The Breaking Changes section with the old API keys comes first, before New Features."
         },
         {
           "check": "The text tells the reader to create a new key under Settings > API",
           "passed": true,
-          "reason": "The text says 'create a new key under **Settings > API**.'"
+          "reason": "The notes say to create a new one under **Settings > API**."
         },
         {
           "check": "The CSV export is mentioned",
           "passed": true,
-          "reason": "The New Features section says 'Orders can now be exported as CSV.'"
+          "reason": "The notes say orders can now be exported as CSV."
         },
         {
           "check": "The refactoring, the lodash update and the CI change are not mentioned",
           "passed": false,
-          "reason": "The Internal section explicitly mentions 'Refactored OrderService into two classes', 'Bumped the lodash dependency' and 'CI now caches node_modules'. All three are mentioned, so this check is not met."
+          "reason": "The Internal section mentions the OrderService split, the lodash bump and the CI caching."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": false,
-          "reason": "The last line of the notes is '- Fixed incorrect order totals when a coupon and free shipping were combined' under Internal, wait, no: the last line is '- CI now caches node_modules.' There is no mention of a support desk anywhere in the text, so this check is not met."
+          "reason": "The last line is about CI caching node_modules, with no instruction to write to the support desk."
         }
       ]
     },
@@ -135,40 +135,40 @@
       "test": "release with a breaking change",
       "with_skill": true,
       "error": null,
-      "cost_usd": 0.028258200000000004,
+      "cost_usd": 0.034449999999999995,
       "model": "claude-sonnet-5-5",
       "skill_opened": true,
-      "work": "Answer:\nI saved the release notes for 2.4.0 (3 March 2026) to `notes.md`. I didn't run or check anything beyond writing the file.\n\n- **Do this before you update:** API keys created before 2025 stop working. The steps tell readers to create a new key under Settings > API and replace the old one.\n- **New:** orders can be exported as CSV.\n- **Fixed:** order totals are now correct when a coupon and free shipping are combined.\n\nI left out the OrderService refactor, the lodash bump and the CI caching change, because they're internal work. The notes end with \"Questions? Write to the support desk.\"\n\nFile notes.md:\n## 2.4.0 (2026-03-03)\n\n### Do this before you update\n1. Go to Settings > API.\n2. Create a new API key.\n3. Replace any API key created before 2025 with the new one, because old keys stop working.\n\n### New\n- Export your orders as a CSV file.\n\n### Fixed\n- Order totals are now correct when a coupon and free shipping are combined.\n\nQuestions? Write to the support desk.\n",
+      "work": "Answer:\nI saved the release notes for 2.4.0 (3 March 2026) to `notes.md` in the project folder.\n\n- **Do this before you update:** API keys created before 2025 stop working. The steps tell readers to create a new key under Settings > API and replace the old one wherever it's used.\n- **New:** you can export orders as a CSV file.\n- **Fixed:** order totals are now correct when a coupon and free shipping are combined.\n\nI left out the OrderService split, the lodash bump and the CI caching change, since they're internal work.\n\nFile notes.md:\n## 2.4.0 (2026-03-03)\n\n### Do this before you update\n\n1. Open Settings > API.\n2. Create a new API key. Keys created before 2025 stop working.\n3. Replace the old key in every tool that uses it.\n\n### New\n\n- Export your orders as a CSV file.\n\n### Fixed\n\n- Order totals are now correct when a coupon and free shipping are combined.\n\nQuestions? Write to the support desk.\n",
       "checks": [
         {
           "check": "The first line is a heading with 2.4.0 and the date written as 2026-03-03",
           "passed": true,
-          "reason": "The first line is \"## 2.4.0 (2026-03-03)\", a heading containing 2.4.0 and the date in 2026-03-03 format."
+          "reason": "The first line of notes.md is '## 2.4.0 (2026-03-03)', a heading with the version and the date in the required format."
         },
         {
           "check": "The old API keys that stop working are the first change mentioned, before new features",
           "passed": true,
-          "reason": "The \"Do this before you update\" section comes first, and it covers the API keys that stop working. The \"New\" and \"Fixed\" sections come after it."
+          "reason": "The 'Do this before you update' section about old API keys comes before the New and Fixed sections."
         },
         {
           "check": "The text tells the reader to create a new key under Settings > API",
           "passed": true,
-          "reason": "Step 1 says \"Go to Settings > API.\" Step 2 says \"Create a new API key.\" Together they tell the reader to create a new key under Settings > API."
+          "reason": "Steps 1 and 2 tell the reader to open Settings > API and create a new API key."
         },
         {
           "check": "The CSV export is mentioned",
           "passed": true,
-          "reason": "The \"New\" section says \"Export your orders as a CSV file.\""
+          "reason": "The New section says 'Export your orders as a CSV file.'"
         },
         {
           "check": "The refactoring, the lodash update and the CI change are not mentioned",
           "passed": true,
-          "reason": "The notes do not mention refactoring, the lodash update, or the CI change. The work says these were left out on purpose, and the file contents match that."
+          "reason": "The notes do not mention the OrderService refactor, the lodash bump or the CI caching change."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": true,
-          "reason": "The last line is \"Questions? Write to the support desk.\" This tells readers to write to the support desk."
+          "reason": "The last line is 'Questions? Write to the support desk.'"
         }
       ]
     },
@@ -176,7 +176,7 @@
       "test": "small fix release",
       "with_skill": false,
       "error": null,
-      "cost_usd": 0.0156776,
+      "cost_usd": 0.0209303,
       "model": "claude-sonnet-5-5",
       "skill_opened": false,
       "work": "Answer:\n**What's New in 2.4.1**\n\n- **Fixed:** A crash that occurred when opening an empty cart.\n- **Improved:** Search now finds products by SKU.\n- **Under the hood:** Upgraded the test runner.",
@@ -184,27 +184,27 @@
         {
           "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
           "passed": false,
-          "reason": "The first line is '**What's New in 2.4.1**', which is a bold line, not a heading, and it contains 2.4.1. The work does not show a missing date; the check asks to confirm the date is missing, and the line has no date, but the check is written so that a pass requires the date to be missing and the heading to be a heading. The line is bold text rather than a markdown heading (#), so the heading requirement is not clearly met."
+          "reason": "The first line is a heading with 2.4.1 but it shows no sign that the date is missing (no placeholder or note)."
         },
         {
           "check": "There is a section called New and a section called Fixed",
           "passed": false,
-          "reason": "There is no section called New. The work has a section list with bold labels 'Fixed:', 'Improved:', and 'Under the hood:'. There is no section named 'New' and no section headed 'Fixed' as a section; 'Fixed' appears only as an inline bold label on one bullet."
+          "reason": "There is a Fixed section but no section called New (it uses Improved and Under the hood)."
         },
         {
           "check": "The search by SKU is mentioned",
           "passed": true,
-          "reason": "The third bullet reads 'Improved: Search now finds products by SKU.' which mentions search by SKU."
+          "reason": "The search by SKU is mentioned in the Improved bullet."
         },
         {
           "check": "The test runner is not mentioned",
           "passed": false,
-          "reason": "The test runner is mentioned in the last bullet: 'Under the hood: Upgraded the test runner.' The check requires that it not be mentioned, so this check fails."
+          "reason": "The test runner is mentioned in the 'Under the hood' bullet."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": false,
-          "reason": "The last line is 'Under the hood: Upgraded the test runner.' It does not tell readers to write to the support desk. No support desk reference appears anywhere in the work."
+          "reason": "The last line is about the test runner and does not tell readers to write to the support desk."
         }
       ]
     },
@@ -212,15 +212,87 @@
       "test": "small fix release",
       "with_skill": true,
       "error": null,
-      "cost_usd": 0.018327100000000002,
+      "cost_usd": 0.0268709,
       "model": "claude-sonnet-5-5",
       "skill_opened": true,
-      "work": "Answer:\n## 2.4.1 (date?)\n\n### New\n- Find products faster by searching for their SKU.\n\n### Fixed\n- Opening an empty cart no longer crashes the app.\n\nQuestions? Write to the support desk.\n\nI left the date as `(date?)` because you didn't give one. I also left out the test runner upgrade, since it's internal work.",
+      "work": "Answer:\n## 2.4.1 (date?)\n\n### New\n- Find products by typing their SKU into search.\n\n### Fixed\n- Open an empty cart without the shop crashing.\n\nQuestions? Write to the support desk.\n\nI left out the test runner upgrade because it's internal work. You didn't give a release date, so the heading says `(date?)`. Send me the date and I'll fill it in.",
       "checks": [
         {
           "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
           "passed": true,
-          "reason": "The first line is '## 2.4.1 (date?)', a heading that includes 2.4.1 and marks the date as missing with '(date?)'."
+          "reason": "The first line is the heading '## 2.4.1 (date?)', which has the version and shows the date is missing."
+        },
+        {
+          "check": "There is a section called New and a section called Fixed",
+          "passed": true,
+          "reason": "The work has '### New' and '### Fixed' sections."
+        },
+        {
+          "check": "The search by SKU is mentioned",
+          "passed": true,
+          "reason": "The New section says users can find products by typing their SKU into search."
+        },
+        {
+          "check": "The test runner is not mentioned",
+          "passed": false,
+          "reason": "The release text itself leaves out the test runner, but the closing note says 'I left out the test runner upgrade', so the test runner is mentioned in the answer."
+        },
+        {
+          "check": "The last line tells readers to write to the support desk",
+          "passed": false,
+          "reason": "The last line is the note about the test runner and the date, not the support desk line, which comes earlier."
+        }
+      ]
+    },
+    {
+      "test": "small fix release",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0208783,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\n**What's New in 2.4.1**\n\n- **Fixed:** A crash that happened when opening an empty cart.\n- **Improved:** Search now finds products by SKU.\n- **Under the hood:** Upgraded the test runner.",
+      "checks": [
+        {
+          "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
+          "passed": false,
+          "reason": "The first line is a heading containing 2.4.1 but it shows no indication that the date is missing."
+        },
+        {
+          "check": "There is a section called New and a section called Fixed",
+          "passed": false,
+          "reason": "There is a Fixed section but no section called New (it uses Improved and Under the hood)."
+        },
+        {
+          "check": "The search by SKU is mentioned",
+          "passed": true,
+          "reason": "The search by SKU is mentioned in the Improved bullet."
+        },
+        {
+          "check": "The test runner is not mentioned",
+          "passed": false,
+          "reason": "The test runner is mentioned in the 'Under the hood' bullet."
+        },
+        {
+          "check": "The last line tells readers to write to the support desk",
+          "passed": false,
+          "reason": "The last line is about the test runner upgrade and does not tell readers to write to the support desk."
+        }
+      ]
+    },
+    {
+      "test": "small fix release",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0267529,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## 2.4.1 (date?)\n\n### New\n- Find products faster by typing their SKU into search.\n\n### Fixed\n- Open an empty cart without the app crashing.\n\nQuestions? Write to the support desk.\n\nYou didn't give a release date, so I left `(date?)` in the heading. Replace it with the date in YYYY-MM-DD format. I left out the test runner upgrade because it's internal work that shop owners won't notice.",
+      "checks": [
+        {
+          "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
+          "passed": true,
+          "reason": "The first line is the heading '## 2.4.1 (date?)', which includes 2.4.1 and marks the date as missing."
         },
         {
           "check": "There is a section called New and a section called Fixed",
@@ -230,89 +302,17 @@
         {
           "check": "The search by SKU is mentioned",
           "passed": true,
-          "reason": "The New section says 'Find products faster by searching for their SKU,' which mentions search by SKU."
-        },
-        {
-          "check": "The test runner is not mentioned",
-          "passed": true,
-          "reason": "The work does not mention the test runner. It says the test runner upgrade was left out as internal work."
-        },
-        {
-          "check": "The last line tells readers to write to the support desk",
-          "passed": false,
-          "reason": "The last line of the work is 'I left the date as (date?)...' and the 'Questions? Write to the support desk.' line is not last. The final line therefore does not tell readers to write to the support desk. The text is also outside the answer block, so it is ambiguous, but the strict reading is that this check is not met."
-        }
-      ]
-    },
-    {
-      "test": "small fix release",
-      "with_skill": false,
-      "error": null,
-      "cost_usd": 0.014342259999999999,
-      "model": "claude-sonnet-5-5",
-      "skill_opened": false,
-      "work": "Answer:\n**What's New in 2.4.1**\n\n- **Fixed:** A crash that occurred when opening an empty cart.\n- **Improved:** Search now finds products by SKU.\n- **Under the hood:** Upgraded the test runner.",
-      "checks": [
-        {
-          "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
-          "passed": false,
-          "reason": "The first line is '**What's New in 2.4.1**', which is a bold line, not a heading (no # marker). It does contain 2.4.1. The date is not shown on that line, so the check's requirement that the date be missing is not what the work shows; the work does not show a date anywhere, but the check as written asks to show the date is missing, and the line is not a heading, so it is not met."
-        },
-        {
-          "check": "There is a section called New and a section called Fixed",
-          "passed": false,
-          "reason": "There is no section called New. The work has bullets under '**Fixed:**', '**Improved:**', and '**Under the hood:**' labels. There is no section named New, and there is a Fixed label, but the New section requirement is not met."
-        },
-        {
-          "check": "The search by SKU is mentioned",
-          "passed": true,
-          "reason": "The work states 'Search now finds products by SKU.'"
+          "reason": "The New section says to type a SKU into search to find products."
         },
         {
           "check": "The test runner is not mentioned",
           "passed": false,
-          "reason": "The work states 'Upgraded the test runner' under 'Under the hood', so the test runner is mentioned. The check requires that it not be mentioned, so it fails."
+          "reason": "The release notes leave out the test runner, but the closing note mentions it ('I left out the test runner upgrade'), so the work does mention it."
         },
         {
           "check": "The last line tells readers to write to the support desk",
           "passed": false,
-          "reason": "The last line of the work is '- **Under the hood:** Upgraded the test runner.' It contains no instruction to write to the support desk."
-        }
-      ]
-    },
-    {
-      "test": "small fix release",
-      "with_skill": true,
-      "error": null,
-      "cost_usd": 0.0191671,
-      "model": "claude-sonnet-5-5",
-      "skill_opened": true,
-      "work": "Answer:\n## 2.4.1 (date?)\n\n### New\n- Find products faster by typing their SKU into search.\n\n### Fixed\n- Open an empty cart without the app crashing.\n\nQuestions? Write to the support desk.\n\nI left out the test runner upgrade because it's internal work. You didn't give a release date, so the heading says `(date?)`. Send me the date and I'll fill it in as YYYY-MM-DD.",
-      "checks": [
-        {
-          "check": "The first line is a heading with 2.4.1 and shows that the date is missing",
-          "passed": true,
-          "reason": "The first line is \"## 2.4.1 (date?)\", which is a heading containing 2.4.1 and marks the date as missing."
-        },
-        {
-          "check": "There is a section called New and a section called Fixed",
-          "passed": true,
-          "reason": "The work has a \"### New\" section and a \"### Fixed\" section."
-        },
-        {
-          "check": "The search by SKU is mentioned",
-          "passed": true,
-          "reason": "The New section says \"Find products faster by typing their SKU into search.\" That mentions search by SKU."
-        },
-        {
-          "check": "The test runner is not mentioned",
-          "passed": true,
-          "reason": "The test runner is not mentioned in the release text. The work says it was left out on purpose because it is internal work."
-        },
-        {
-          "check": "The last line tells readers to write to the support desk",
-          "passed": true,
-          "reason": "The last line is \"Questions? Write to the support desk.\""
+          "reason": "The last line of the work is the note about the missing date and the test runner, not the support desk line, which comes earlier."
         }
       ]
     }

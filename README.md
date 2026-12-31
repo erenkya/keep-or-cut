@@ -17,6 +17,19 @@ keep-or-cut gives Claude the same task twice, once with the skill and once witho
 
 It never deletes or changes a skill. That stays your decision.
 
+## A real result
+
+These are the two example skills in this repo, tried with claude-sonnet-5-5:
+
+| Skill | Without it | With it | Result |
+|---|---|---|---|
+| `fix-typos`: corrects spelling | 100% | 100% | **NOT NEEDED HERE** |
+| `release-notes`: a team's own rules for release notes | 36% | 82% | **KEEP** |
+
+Claude can already spell. It can't guess your team's rules, so that is where a skill helps.
+
+The skill missed 100% because Claude added a short note after the release text, and two checks counted that note as part of it. The checks were left as they were. Every answer is in [examples/demo/results](examples/demo/results).
+
 ## Try it
 
 You need Python 3.9 or later and [Claude Code](https://code.claude.com/docs), signed in. There is nothing else to install.
@@ -63,6 +76,10 @@ It uses your own Claude usage. With the default settings, one skill takes 1 call
 ## Other tools
 
 Claude Code has its own `claude plugin eval`, which also compares results with and without a plugin. It has more ways to grade and suits people who publish plugins. keep-or-cut is for a quick look at the skills folder you already have.
+
+## Its first bug
+
+The first real run gave `fix-typos` only 75%, with and without the skill. The checker couldn't see the original file, so it failed checks like "no sentence was added". Now it sees the starting files, and the same tasks score 100%.
 
 ## Why I built it
 
