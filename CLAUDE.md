@@ -8,5 +8,6 @@ One Python file, `keep_or_cut.py`, that compares Claude Code with and without a 
 - A failed try is never scored. Show `NOT TESTED` instead.
 - Tests and skills can come from strangers. Never give Claude tools that run commands, and never write outside the temporary folder.
 - Never tell people to delete a skill. The tool gives hints.
+- The README names four agents (Writer, Worker A, Worker B, Judge). Keep it, `docs/agents.svg` and the code in step.
 - Everything the user reads is in short, plain sentences, without words like "ablation" or "baseline".
 - Don't change a published result or an example's checks to get a nicer outcome.
