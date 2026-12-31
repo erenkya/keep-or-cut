@@ -1,0 +1,22 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Pinned so that a new release can't change the result of an old commit.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: claude plugin validate --strict .
+      - run: claude plugin validate --strict ./plugins/field-kit
