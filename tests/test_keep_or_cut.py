@@ -115,7 +115,9 @@ class ToolTest(unittest.TestCase):
             self.assertNotIn("--plugin-dir", judge["args"])
             self.assertEqual([], judge["files"])
             self.assertNotIn("SECRET-RULE", judge["prompt"])
-            self.assertNotIn("in/a.txt", judge["prompt"])  # unchanged files aren't work
+            before, work = judge["prompt"].split("</files_before_the_work>")
+            self.assertIn("File in/a.txt:\nx", before)
+            self.assertNotIn("in/a.txt", work)  # unchanged files aren't work
 
     def test_announced_number_of_calls_is_right(self):
         self.add_tests()
