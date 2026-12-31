@@ -27,7 +27,7 @@ with open(os.environ["FAKE_LOG"], "a") as log:
     log.write(json.dumps({{"args": args, "prompt": prompt, "files": sorted(os.listdir("."))}}) + "\n")
 if "passed" in schema:
     good = "GOOD" in prompt
-    structured = {{"results": [{{"check": n, "passed": good, "reason": "r"}} for n in (1, 2)]}}
+    structured = {{"results": [{{"check": n, "passed": good, "reason": "r"}} for n in range(1, prompt.split("<checks>")[1].count(". ") + 1)]}}
     if mode == "lazy judge":
         structured["results"].pop()
 elif schema:
@@ -139,6 +139,24 @@ class ToolTest(unittest.TestCase):
         path.write_text("mine")
         self.assertIn("left as they are", self.tool("draft", "--yes")[0])
         self.assertEqual("mine", path.read_text())
+
+    def test_check_drafts_what_is_missing_and_runs_everything(self):
+        self.add_skill("other", "description: x")
+        self.add_tests("other")
+        with mock.patch("builtins.input", return_value="y") as question:
+            printed, error = self.tool("check", "--tests", "1", "--tries", "1", fake="always good")
+        self.assertIsNone(error)
+        question.assert_called_once()
+        self.assertIn("2 skills makes about 9 Claude calls", question.call_args[0][0])
+        self.assertEqual(9, len(self.calls()))
+        self.assertIn("Claude wrote the tasks for demo and nobody", printed)
+
+    def test_reviewed_tests_get_no_warning(self):
+        self.tool("draft", "--yes")
+        path = self.out / "tests" / "demo.json"
+        self.assertIn("nobody has reviewed", self.tool("run", "--yes")[0])
+        path.write_text(path.read_text().replace('"reviewed": false', '"reviewed": true'))
+        self.assertNotIn("nobody has reviewed", self.tool("run", "--yes")[0])
 
     def test_unsafe_draft_is_not_saved(self):
         printed, error = self.tool("draft", "--yes", fake="bad draft")

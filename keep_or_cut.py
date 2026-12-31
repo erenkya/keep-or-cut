@@ -2,8 +2,9 @@
 """keep-or-cut: find out which of your Claude Code skills actually help.
 
   list    show your skills (free, no Claude calls)
-  draft   let Claude write test tasks for a skill, for you to review
-  run     do each task with and without the skill, then compare
+  check   write test tasks where they are missing, then run them
+  draft   only write the test tasks, so you can review them first
+  run     only run the test tasks you already have
 
 Needs Python 3.9+ and a signed-in Claude Code. No other packages.
 """
@@ -166,11 +167,12 @@ def check_tests(data, where):
 
 
 def load_tests(path):
+    """Return the tests, and whether they are a draft that nobody has reviewed."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise Problem(f"{path} is not valid JSON (line {error.lineno}).") from error
-    return check_tests(data, path)
+    return check_tests(data, path), data.get("reviewed") is False
 
 
 # --- calling Claude ---------------------------------------------------------
@@ -339,7 +341,7 @@ def decide(outcomes):
     return result
 
 
-def report(rows, models):
+def report(rows, models, unreviewed=()):
     lines = ["# Which skills help?", "",
              "| Skill | Without it | With it | Opened | Result |", "|---|---|---|---|---|"]
     for skill, result in rows:
@@ -354,6 +356,9 @@ def report(rows, models):
         lines.append(f"- **{skill['name']}**: {result['why']}")
         if skill["has_scripts"]:
             lines.append("  It comes with scripts, which were not run, so it may do better in real use.")
+    if unreviewed:
+        lines += ["", f"Claude wrote the tasks for {', '.join(unreviewed)} and nobody has reviewed them yet. "
+                  "Read them in `tests/`, then set `reviewed` to true."]
     lines += ["", "This is a hint, not a final answer. It covers only the tasks in your test files, "
               "with a few tries each. Read the files in `results/` before you remove a skill.", ""]
     return "\n".join(lines)
@@ -404,16 +409,17 @@ def command_draft(skills, options):
             failed = True
             print(f"{skill['name']}: no draft, {problem}")
             continue
-        path.write_text(json.dumps(reply["structured"], indent=2, ensure_ascii=False) + "\n",
-                        encoding="utf-8")
+        path.write_text(json.dumps({"reviewed": False, **reply["structured"]}, indent=2,
+                                   ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{skill['name']}: wrote {path}")
-    print("\nRead the tests before you run them. A bad test gives a wrong answer.")
+    if options.command == "draft":
+        print("\nRead the tests before you run them. A bad test gives a wrong answer.")
     if failed:
         raise Problem("Some skills have no draft yet.")
 
 
 def command_run(skills, options):
-    ready = []
+    ready, unreviewed = [], []
     for skill in skills:
         path = options.out / "tests" / f"{skill['name']}.json"
         if skill["manual"]:
@@ -421,7 +427,10 @@ def command_run(skills, options):
         elif not path.is_file():
             print(f"{skill['name']}: skipped, no tests yet (use draft)")
         else:
-            ready.append((skill, load_tests(path)))
+            tests, draft = load_tests(path)
+            ready.append((skill, tests))
+            if draft:
+                unreviewed.append(skill["name"])
     if not ready:
         raise Problem("Nothing to run.")
     tries = sum(len(tests) for _, tests in ready) * 2 * options.tries
@@ -444,16 +453,41 @@ def command_run(skills, options):
             json.dumps({"result": result, "tries": outcomes}, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8")
         print(result["verdict"])
-    text = report(rows, sorted(models))
+    text = report(rows, sorted(models), unreviewed)
     (options.out / "report.md").write_text(text, encoding="utf-8")
     print(f"\n{text}\nSaved in {options.out / 'report.md'}. "
           f"Claude Code counted about ${cost:.2f} of usage.")
 
 
+def command_check(skills, options):
+    testable = [s for s in skills if not s["manual"]]
+    missing, tests = [], 0
+    for skill in testable:
+        path = options.out / "tests" / f"{skill['name']}.json"
+        if path.is_file():
+            tests += len(load_tests(path)[0])
+        else:
+            missing.append(skill)
+            tests += options.tests
+    if not testable:
+        raise Problem("Nothing to check. Only you can start these skills.")
+    calls = len(missing) + tests * 2 * options.tries * 2
+    ask(f"Checking {len(testable)} skill{'s' if len(testable) > 1 else ''} makes about {calls} "
+        "Claude calls, from your own usage.", options)
+    options.yes = True
+    if missing:
+        try:
+            command_draft(missing, options)
+        except Problem as problem:
+            print(problem)
+        print()
+    command_run(skills, options)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["list", "draft", "run"])
+    parser.add_argument("command", choices=["list", "check", "draft", "run"])
     parser.add_argument("names", nargs="*", metavar="skill", help="only these skills (default: all)")
     parser.add_argument("--skills", type=Path, default=Path.home() / ".claude" / "skills",
                         help="your skills folder (default: ~/.claude/skills)")
@@ -472,8 +506,9 @@ def main(argv=None):
         parser.error("--tests, --tries and --parallel must be at least 1")
     try:
         skills = pick(find_skills(options.skills.expanduser()), options.names)
-        {"list": command_list, "draft": command_draft, "run": command_run}[options.command](
-            skills, options)
+        commands = {"list": command_list, "check": command_check, "draft": command_draft,
+                    "run": command_run}
+        commands[options.command](skills, options)
     except Problem as problem:
         sys.exit(str(problem))
     except KeyboardInterrupt:

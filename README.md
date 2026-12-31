@@ -49,11 +49,13 @@ Then use your own:
 
 ```
 python3 keep_or_cut.py list              # shows your skills, free
-python3 keep_or_cut.py draft my-skill    # Claude writes test tasks for it
-python3 keep_or_cut.py run my-skill      # does the tasks and shows the result
+python3 keep_or_cut.py check my-skill    # tests one skill
+python3 keep_or_cut.py check             # tests all of them
 ```
 
-Read the tasks in `keep-or-cut/tests/` before you run them. **A bad test gives a wrong answer.**
+**You don't have to write tests.** Claude reads each skill and writes the tasks for it. They are saved in `keep-or-cut/tests/`, so the next check uses the same ones.
+
+Do have a look at them, because a bad test gives a wrong answer. Until you do, the report says that nobody has reviewed them. To read them before anything runs, use `draft` first and then `run`.
 
 ## What it costs
 
