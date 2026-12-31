@@ -1,0 +1,31 @@
+{
+  "tests": [
+    {
+      "name": "typos in a file",
+      "prompt": "Fix the typos in welcome.txt.",
+      "files": [
+        {
+          "path": "welcome.txt",
+          "content": "Welcom to our libary! You can borow up to five books at a time.\nPlease retrun them within three weaks. Late books cost 10 cents a day.\n"
+        }
+      ],
+      "checks": [
+        "Welcome, library and borrow are spelled correctly in welcome.txt",
+        "return and weeks are spelled correctly in welcome.txt",
+        "The numbers five, three and 10 cents are unchanged",
+        "No sentence was added or removed"
+      ]
+    },
+    {
+      "name": "typos in a message",
+      "prompt": "Correct the spelling: 'I recieved your mesage yesterday and will definately anwser tommorow.'",
+      "files": [],
+      "checks": [
+        "The corrected sentence contains received and message",
+        "The corrected sentence contains definitely and answer",
+        "The corrected sentence contains tomorrow",
+        "The meaning of the sentence is the same"
+      ]
+    }
+  ]
+}

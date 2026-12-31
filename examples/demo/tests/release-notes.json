@@ -1,0 +1,34 @@
+{
+  "tests": [
+    {
+      "name": "release with a breaking change",
+      "prompt": "Write the release notes for version 2.4.0, released on 3 March 2026, from commits.txt. Save them as notes.md.",
+      "files": [
+        {
+          "path": "commits.txt",
+          "content": "feat: export orders as CSV\nfix: totals were wrong when a coupon and free shipping were combined\nrefactor: split OrderService into two classes\nfeat!: API keys created before 2025 stop working, create a new key under Settings > API\nchore(deps): bump lodash\nci: cache node_modules\n"
+        }
+      ],
+      "checks": [
+        "The first line is a heading with 2.4.0 and the date written as 2026-03-03",
+        "The old API keys that stop working are the first change mentioned, before new features",
+        "The text tells the reader to create a new key under Settings > API",
+        "The CSV export is mentioned",
+        "The refactoring, the lodash update and the CI change are not mentioned",
+        "The last line tells readers to write to the support desk"
+      ]
+    },
+    {
+      "name": "small fix release",
+      "prompt": "What's new text for 2.4.1 please, based on this list, just answer here: fixed crash when opening an empty cart; upgraded test runner; search now finds products by SKU",
+      "files": [],
+      "checks": [
+        "The first line is a heading with 2.4.1 and shows that the date is missing",
+        "There is a section called New and a section called Fixed",
+        "The search by SKU is mentioned",
+        "The test runner is not mentioned",
+        "The last line tells readers to write to the support desk"
+      ]
+    }
+  ]
+}
