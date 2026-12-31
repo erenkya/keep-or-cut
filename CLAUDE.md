@@ -1,32 +1,12 @@
-# Working on this repo
+# keep-or-cut
 
-A Claude Code plugin whose skills are measured before they are published. Read `ROADMAP.md` before starting: it says which commit comes next.
+One Python file, `keep_or_cut.py`, that compares Claude Code with and without a skill.
 
-## Commands
-
-- Validate the marketplace: `claude plugin validate --strict .`
-- Validate the plugin: `claude plugin validate --strict ./plugins/field-kit`
-- Run the script tests: `python3 -m unittest discover -s scripts`
-- Run the eval runner's tests: `python3 -m unittest discover -s evals`
-- Update the roadmap after committing: `python3 scripts/sync_roadmap.py`
-
-## Commits
-
-- One roadmap item per commit. End the message with a `Roadmap: <number>` trailer.
-- The subject says what changed. The body says why.
-- Work that isn't on the roadmap gets no trailer and goes in the "Unplanned commits" table.
-- Don't rewrite pushed history. The roadmap links to commit hashes.
-
-## Skills and evals
-
-- Commit fixtures and the baseline before writing the skill. A baseline recorded afterwards proves nothing.
-- Don't edit a fixture to make a skill pass. If a fixture is wrong, fix it in its own commit and rerun the baseline as well.
-- Report the numbers the runner produced, including the bad ones. Never estimate or round up a result.
-- A skill must not mention its fixtures or their planted problems.
-- Keep `SKILL.md` short. Move long reference material to a separate file next to it.
-
-## Content
-
-- Never add code, documents or data from an employer or client. Write fixtures from scratch.
-- Fake keys and personal data in fixtures must be obviously made up.
-- The README describes only what works today. Everything else is marked as planned.
+- Run the tests: `python3 -m unittest discover -s tests`. They use a stand-in for the `claude` command and never call a model. The auth example needs `pip install fastapi httpx httpx2` and is skipped without it.
+- Standard library only, Python 3.9+. People should be able to download one file and run it.
+- Both sides of a comparison must differ only in the skill. A change to `call_claude` or `try_once` needs a test that proves this.
+- A failed try is never scored. Show `NOT TESTED` instead.
+- Tests and skills can come from strangers. Never give Claude tools that run commands, and never write outside the temporary folder.
+- Never tell people to delete a skill. The tool gives hints.
+- Everything the user reads is in short, plain sentences, without words like "ablation" or "baseline".
+- Don't change a published result or an example's checks to get a nicer outcome.

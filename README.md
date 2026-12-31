@@ -1,45 +1,76 @@
-# claude-code-field-kit
+# keep-or-cut
 
-Skills, hooks, a review agent and CLAUDE.md templates for Claude Code, packaged as one plugin.
+**Find out which of your Claude Code skills actually help.**
 
-Many skill collections ask you to trust that a skill helps. Here, each skill is run on the same tasks with and without it, and the result is published even when the skill loses.
+A skill is a text file that teaches Claude how to do something your way. It's easy to collect dozens of them, and hard to tell which ones make a difference.
 
-**Status: early.** The foundation is in place and there are no skills yet. [ROADMAP.md](ROADMAP.md) lists every planned commit and links the finished ones.
+keep-or-cut gives Claude the same task twice, once with the skill and once without it. Then it tells you what changed, in plain words.
 
-## What is planned
-
-| Part | Purpose |
+| Result | What it means |
 |---|---|
-| `api-auth-audit` | Finds API routes with no server-side permission check |
-| `rag-eval` | Builds a test set and metrics for a RAG system |
-| `mcp-server-review` | Reviews an MCP server's tool descriptions, permissions and errors |
-| `prompt-regression` | Shows what a prompt change broke |
-| `kvkk-check` | Maps where personal data goes in a codebase (KVKK is Türkiye's data protection law). Not legal advice |
-| Hooks | Block secrets from being written, require passing tests before the agent finishes |
-| Review agent | Reviews changes in a separate context, without editing files |
-| CLAUDE.md templates | Next.js, FastAPI and Spring Boot, with a reason for each rule |
+| **KEEP** | Claude did clearly better with the skill |
+| **NOT NEEDED HERE** | Claude already did the tasks well without it |
+| **NO CLEAR HELP** | It made no clear difference |
+| **HURTS** | Claude did clearly worse with it |
+| **NEVER OPENED** | Claude never used it, so its description may be unclear |
+| **NOT TESTED** | Something went wrong, so there is no result |
 
-## Install
+It never deletes or changes a skill. That stays your decision.
 
-In Claude Code 2.1.275 or later:
+## Try it
+
+You need Python 3.9 or later and [Claude Code](https://code.claude.com/docs), signed in. There is nothing else to install.
 
 ```
-/plugin install field-kit --marketplace erenkya/claude-code-field-kit
+git clone https://github.com/erenkya/claude-code-field-kit
+cd claude-code-field-kit
 ```
 
-It installs today, but it is an empty plugin until the first skill lands in v0.1.0.
+Start with the two example skills:
 
-## How it is tested
+```
+python3 keep_or_cut.py run --skills examples/skills --out examples/demo
+```
 
-1. Write a small project with planted problems, plus safe code that looks risky.
-2. Run Claude Code on it without the skill and commit the result.
-3. Write the skill, run the same task again and commit that result.
+Then use your own:
 
-Because the baseline is committed first, the git history shows the order.
+```
+python3 keep_or_cut.py list              # shows your skills, free
+python3 keep_or_cut.py draft my-skill    # Claude writes test tasks for it
+python3 keep_or_cut.py run my-skill      # does the tasks and shows the result
+```
+
+Read the tasks in `keep-or-cut/tests/` before you run them. **A bad test gives a wrong answer.**
+
+## What it costs
+
+It uses your own Claude usage. With the default settings, one skill takes 1 call to draft and 16 calls to run. It tells you the number and asks before it starts.
+
+## How it works
+
+1. Each try starts in a new, empty folder with only the files the task needs.
+2. Your other skills, settings and MCP servers are left out, so only one thing changes.
+3. A second Claude call checks the work against a list. It isn't told whether the skill was there.
+4. A gap of 15 percentage points or more counts as a clear difference.
+
+## What it can't tell you
+
+- **It's a hint, not proof.** A few tries on two tasks can miss things. Use `--tries 5` for a skill you care about.
+- **It doesn't run commands.** A skill that comes with scripts may do better in real use, and the report says so.
+- **Claude writes the draft tasks after reading the skill,** which can favor the skill. That's why you should review them.
+- **Skills that only you can start** (`disable-model-invocation`) are skipped.
+
+## Other tools
+
+Claude Code has its own `claude plugin eval`, which also compares results with and without a plugin. It has more ways to grade and suits people who publish plugins. keep-or-cut is for a quick look at the skills folder you already have.
+
+## Why I built it
+
+I was about to write a skill that finds missing permission checks in an API. Before writing it, I hid 8 security gaps in a small app and asked Claude to find them without any skill. It found all 8, five times out of five, with no false alarms. That skill had nothing to add there. The app, the answers and the raw results are in [examples/auth-audit](examples/auth-audit).
 
 ## How AI was used
 
-This repo is about working with a coding agent, and it is built with one. Claude proposed the structure and wrote the first version of the files, including this README. Eren Kaya chose the idea and the goal, and is responsible for what is published here.
+Claude wrote the first version of the code, the tests and this README. Eren Kaya came up with the idea, set the direction and is responsible for what is published here.
 
 ## License
 
