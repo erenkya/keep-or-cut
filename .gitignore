@@ -9,3 +9,4 @@ node_modules/
 .claude/settings.local.json
 CLAUDE.local.md
 /keep-or-cut/
+/experiments/popular-skills/skills/

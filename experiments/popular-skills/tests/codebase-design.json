@@ -1,0 +1,93 @@
+{
+  "reviewed": false,
+  "tests": [
+    {
+      "name": "awkward notifier",
+      "prompt": "Every place that sends an order confirmation has to get these calls right, and people keep getting them wrong. Improve the design of notifier.ts and update checkout.ts.",
+      "files": [
+        {
+          "path": "notifier.ts",
+          "content": "export class Notifier {\n  private channel: \"email\" | \"sms\" = \"email\";\n  private template = \"\";\n  private values: Record<string, string> = {};\n  private connected = false;\n\n  setChannel(channel: \"email\" | \"sms\") { this.channel = channel; }\n  loadTemplate(name: string) { this.template = name === \"order-confirmed\" ? \"Order {id} is confirmed\" : \"\"; }\n  setValue(key: string, value: string) { this.values[key] = value; }\n  async connect() { this.connected = true; }\n  render() { return this.template.replace(/{(\\w+)}/g, (_, k) => this.values[k] ?? \"\"); }\n  async send(to: string, body: string) {\n    if (!this.connected) throw new Error(\"Not connected\");\n    await fetch(`https://${this.channel}.example.com/send`, { method: \"POST\", body: JSON.stringify({ to, body }) });\n  }\n  async disconnect() { this.connected = false; }\n}\n"
+        },
+        {
+          "path": "checkout.ts",
+          "content": "import { Notifier } from \"./notifier\";\n\nexport async function finishCheckout(order: { id: string; email: string; phone?: string }) {\n  const notifier = new Notifier();\n  notifier.setChannel(order.phone ? \"sms\" : \"email\");\n  notifier.loadTemplate(\"order-confirmed\");\n  notifier.setValue(\"id\", order.id);\n  await notifier.connect();\n  await notifier.send(order.phone ?? order.email, notifier.render());\n  await notifier.disconnect();\n}\n"
+        }
+      ],
+      "checks": [
+        "checkout.ts sends the confirmation with a single call",
+        "Callers no longer have to connect, disconnect or render",
+        "Callers can't call the steps in the wrong order any more",
+        "Orders with a phone number still get an SMS and the others an email",
+        "The message is still \"Order <id> is confirmed\""
+      ]
+    },
+    {
+      "name": "code that is hard to test",
+      "prompt": "I can't write unit tests for this function. Change invoice.ts so that I can, without breaking billing.ts.",
+      "files": [
+        {
+          "path": "invoice.ts",
+          "content": "import Stripe from \"stripe\";\n\nexport async function chargeOverdue(invoice: { id: string; amount: number; due: Date; customer: string }) {\n  const stripe = new Stripe(process.env.STRIPE_KEY!);\n  const days = Math.floor((Date.now() - invoice.due.getTime()) / 86_400_000);\n  if (days <= 0) return;\n  const fee = Math.min(days * 100, 5000);\n  await stripe.paymentIntents.create({ amount: invoice.amount + fee, currency: \"eur\", customer: invoice.customer });\n  console.log(`charged ${invoice.id}`);\n}\n"
+        },
+        {
+          "path": "billing.ts",
+          "content": "import { chargeOverdue } from \"./invoice\";\nimport { overdueInvoices } from \"./db\";\n\nexport async function nightly() {\n  for (const invoice of await overdueInvoices()) await chargeOverdue(invoice);\n}\n"
+        }
+      ],
+      "checks": [
+        "A test can replace the payment service without mocking the stripe module",
+        "A test can choose the current time",
+        "The late fee can be tested without charging anyone",
+        "billing.ts still works, either unchanged or updated to match",
+        "The fee is still 100 per day with a maximum of 5000, and nothing is charged when the invoice isn't overdue"
+      ]
+    },
+    {
+      "name": "too many layers",
+      "prompt": "A new colleague asked why we need all these layers. Do we? Give me a clear recommendation, don't change any files.",
+      "files": [
+        {
+          "path": "user-routes.ts",
+          "content": "import { UserManager } from \"./user-manager\";\nconst manager = new UserManager();\nexport const getUser = (id: string) => manager.getUser(id);\nexport const renameUser = (id: string, name: string) => manager.renameUser(id, name);\n"
+        },
+        {
+          "path": "user-manager.ts",
+          "content": "import { UserService } from \"./user-service\";\nexport class UserManager {\n  private service = new UserService();\n  getUser(id: string) { return this.service.getUser(id); }\n  renameUser(id: string, name: string) { return this.service.renameUser(id, name); }\n}\n"
+        },
+        {
+          "path": "user-service.ts",
+          "content": "import { UserRepository } from \"./user-repository\";\nexport class UserService {\n  private repository = new UserRepository();\n  getUser(id: string) { return this.repository.find(id); }\n  async renameUser(id: string, name: string) {\n    const clean = name.trim().replace(/\\s+/g, \" \");\n    if (clean.length < 2 || clean.length > 60) throw new Error(\"Name must have 2 to 60 characters\");\n    const user = await this.repository.find(id);\n    if (user.locked) throw new Error(\"This account is locked\");\n    await this.repository.save({ ...user, name: clean });\n  }\n}\n"
+        },
+        {
+          "path": "user-repository.ts",
+          "content": "import { sql } from \"./db\";\nexport type User = { id: string; name: string; locked: boolean };\nexport class UserRepository {\n  async find(id: string): Promise<User> { return (await sql`select id, name, locked from users where id = ${id}`)[0]; }\n  async save(user: User) { await sql`update users set name = ${user.name} where id = ${user.id}`; }\n}\n"
+        }
+      ],
+      "checks": [
+        "Says that UserManager adds nothing and only passes calls on",
+        "Recommends removing UserManager",
+        "Says that UserService does real work, such as the name rules or the locked check",
+        "Doesn't recommend moving the name rules into the routes",
+        "Names what has to change when UserManager goes, such as user-routes.ts"
+      ]
+    },
+    {
+      "name": "storage plugins",
+      "prompt": "We save invoices as PDFs in S3, in the three places shown in invoices.ts. A teammate wants a StorageProvider interface with a plugin registry, in case we ever leave S3. There is no plan to leave. What should we do? Show the code you would write.",
+      "files": [
+        {
+          "path": "invoices.ts",
+          "content": "import { PutObjectCommand, GetObjectCommand, S3Client } from \"@aws-sdk/client-s3\";\nconst s3 = new S3Client({ region: \"eu-central-1\" });\n\nexport async function saveInvoice(id: string, pdf: Uint8Array) {\n  await s3.send(new PutObjectCommand({ Bucket: \"acme-invoices\", Key: `invoices/${id}.pdf`, Body: pdf, ContentType: \"application/pdf\" }));\n}\nexport async function saveCreditNote(id: string, pdf: Uint8Array) {\n  await s3.send(new PutObjectCommand({ Bucket: \"acme-invoices\", Key: `credit-notes/${id}.pdf`, Body: pdf, ContentType: \"application/pdf\" }));\n}\nexport async function loadInvoice(id: string) {\n  const file = await s3.send(new GetObjectCommand({ Bucket: \"acme-invoices\", Key: `invoices/${id}.pdf` }));\n  return file.Body!.transformToByteArray();\n}\n"
+        }
+      ],
+      "checks": [
+        "Advises against the plugin registry for now",
+        "Gives the reason that there is only one storage service and no plan for another",
+        "Suggests keeping the S3 details in one place behind one or a few small functions",
+        "Says what would justify a StorageProvider interface later",
+        "Shows code in which callers don't deal with buckets or S3 commands"
+      ]
+    }
+  ]
+}

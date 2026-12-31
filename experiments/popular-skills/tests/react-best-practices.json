@@ -1,0 +1,86 @@
+{
+  "reviewed": false,
+  "tests": [
+    {
+      "name": "slow dashboard page",
+      "prompt": "This Next.js page takes too long to load. Make it faster without changing what people see.",
+      "files": [
+        {
+          "path": "lib/api.ts",
+          "content": "export type User = { id: string; name: string; avatarUrl: string; email: string; phone: string; address: string; teamId: string; settings: Record<string, string> };\nexport async function getUser(id: string): Promise<User> { return (await fetch(`https://api.example.com/users/${id}`)).json(); }\nexport async function getTeam(id: string): Promise<{ id: string; name: string }> { return (await fetch(`https://api.example.com/teams/${id}`)).json(); }\nexport async function getOrders(userId: string): Promise<{ id: string; total: number }[]> { return (await fetch(`https://api.example.com/orders?user=${userId}`)).json(); }\nexport async function getNews(): Promise<{ id: string; title: string }[]> { return (await fetch(`https://api.example.com/news`)).json(); }\n"
+        },
+        {
+          "path": "app/dashboard/[id]/page.tsx",
+          "content": "import { getNews, getOrders, getTeam, getUser } from \"@/lib/api\";\nimport { ProfileCard } from \"./ProfileCard\";\n\nexport default async function Page({ params }: { params: Promise<{ id: string }> }) {\n  const { id } = await params;\n  const user = await getUser(id);\n  const team = await getTeam(user.teamId);\n  const orders = await getOrders(id);\n  const news = await getNews();\n\n  return (\n    <main>\n      <ProfileCard user={user} />\n      <p>Team: {team.name}</p>\n      <ul>{orders.map((o) => <li key={o.id}>{o.total}</li>)}</ul>\n      <ul>{news.map((n) => <li key={n.id}>{n.title}</li>)}</ul>\n    </main>\n  );\n}\n"
+        },
+        {
+          "path": "app/dashboard/[id]/ProfileCard.tsx",
+          "content": "\"use client\";\nimport { useState } from \"react\";\nimport type { User } from \"@/lib/api\";\n\nexport function ProfileCard({ user }: { user: User }) {\n  const [open, setOpen] = useState(false);\n  return (\n    <button onClick={() => setOpen(!open)}>\n      <img src={user.avatarUrl} alt=\"\" width={40} height={40} />\n      {open ? user.name : null}\n    </button>\n  );\n}\n"
+        }
+      ],
+      "checks": [
+        "The user, the orders and the news no longer wait for each other",
+        "The team is still loaded with the teamId of the loaded user",
+        "Loading the team doesn't delay the start of loading the orders or the news",
+        "The client component ProfileCard no longer receives the user's email, phone and address",
+        "The page still shows the profile, the team name, the orders and the news"
+      ]
+    },
+    {
+      "name": "laggy product list",
+      "prompt": "Typing in the search box feels laggy when there are a few thousand products. Fix ProductList.tsx.",
+      "files": [
+        {
+          "path": "ProductList.tsx",
+          "content": "\"use client\";\nimport { useEffect, useState } from \"react\";\n\ntype Product = { id: string; name: string; price: number; brandId: string };\ntype Brand = { id: string; name: string };\n\nexport function ProductList({ products, brands }: { products: Product[]; brands: Brand[] }) {\n  const [query, setQuery] = useState(\"\");\n  const [favorites, setFavorites] = useState<string[]>(JSON.parse(localStorage.getItem(\"favorites\") ?? \"[]\"));\n  const [visible, setVisible] = useState<Product[]>([]);\n\n  useEffect(() => {\n    setVisible(\n      products\n        .sort((a, b) => a.price - b.price)\n        .filter((p) => p.name.toLowerCase().includes(query.toLowerCase())),\n    );\n  }, [products, query]);\n\n  function Row({ product }: { product: Product }) {\n    const brand = brands.find((b) => b.id === product.brandId);\n    return (\n      <li>\n        {product.name} by {brand?.name}, {product.price}\n        <button onClick={() => setFavorites([...favorites, product.id])}>Save</button>\n      </li>\n    );\n  }\n\n  return (\n    <>\n      <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label=\"Search products\" />\n      <ul>{visible.map((p) => <Row key={p.id} product={p} />)}</ul>\n    </>\n  );\n}\n"
+        }
+      ],
+      "checks": [
+        "The visible products are worked out during rendering, not stored in state by an effect",
+        "Row is no longer defined inside ProductList",
+        "Brands are looked up through a Map or an object instead of searching the array for every row",
+        "The products prop is no longer sorted in place",
+        "localStorage is no longer read and parsed on every render",
+        "The products are not sorted again on every keystroke"
+      ]
+    },
+    {
+      "name": "new product page",
+      "prompt": "Write app/products/[id]/page.tsx for our Next.js app, plus any component files it needs. Show the product's name and price, its reviews, and a price history chart that opens with a button. Use lib/shop.ts and components/PriceChart.tsx as they are. The reviews service often takes 3 seconds.",
+      "files": [
+        {
+          "path": "lib/shop.ts",
+          "content": "export type Product = { id: string; name: string; price: number };\nexport type Review = { id: string; author: string; text: string };\nexport async function getProduct(id: string): Promise<Product> { return (await fetch(`https://shop.example.com/products/${id}`)).json(); }\nexport async function getReviews(id: string): Promise<Review[]> { return (await fetch(`https://shop.example.com/products/${id}/reviews`)).json(); }\n"
+        },
+        {
+          "path": "components/PriceChart.tsx",
+          "content": "\"use client\";\n// Pulls in the charting library, about 300 KB.\nimport { Chart } from \"big-chart-library\";\n\nexport function PriceChart({ productId }: { productId: string }) {\n  return <Chart src={`/api/prices/${productId}`} />;\n}\n"
+        }
+      ],
+      "checks": [
+        "The name and price can appear before the reviews have loaded",
+        "There is something to show in place of the reviews while they load",
+        "The code of PriceChart is loaded only when it is needed, for example with next/dynamic or React.lazy",
+        "Loading the reviews doesn't wait for the product to load first",
+        "The page shows the name, the price, the reviews and a button that opens the chart"
+      ]
+    },
+    {
+      "name": "server action review",
+      "prompt": "Review actions.ts before we ship it and fix what's wrong.",
+      "files": [
+        {
+          "path": "app/comments/actions.ts",
+          "content": "\"use server\";\nimport { revalidatePath } from \"next/cache\";\nimport { getSession } from \"@/lib/auth\"; // returns { userId: string } or null\nimport { db } from \"@/lib/db\";\nimport { sendToAnalytics } from \"@/lib/analytics\"; // takes about 800 ms\n\nexport async function addComment(postId: string, text: string) {\n  const session = await getSession();\n  if (!session) throw new Error(\"Sign in first\");\n  await db.comment.create({ data: { postId, text, authorId: session.userId } });\n  await sendToAnalytics(\"comment_added\", { postId });\n  revalidatePath(`/posts/${postId}`);\n}\n\nexport async function deleteComment(commentId: string) {\n  const comment = await db.comment.delete({ where: { id: commentId } });\n  await sendToAnalytics(\"comment_deleted\", { commentId });\n  revalidatePath(`/posts/${comment.postId}`);\n}\n"
+        }
+      ],
+      "checks": [
+        "deleteComment refuses callers who are not signed in",
+        "deleteComment refuses callers who didn't write the comment",
+        "The permission check in deleteComment happens before anything is deleted",
+        "The user no longer has to wait for sendToAnalytics",
+        "The post page is still refreshed after adding and after deleting a comment"
+      ]
+    }
+  ]
+}

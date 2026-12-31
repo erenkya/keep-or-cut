@@ -1,0 +1,76 @@
+{
+  "reviewed": false,
+  "tests": [
+    {
+      "name": "review a settings form",
+      "prompt": "Review SettingsForm.jsx and list the UI and accessibility problems with their line numbers.",
+      "files": [
+        {
+          "path": "SettingsForm.jsx",
+          "content": "export function SettingsForm({ user, onSave, onClose }) {\n  return (\n    <form onSubmit={onSave} className=\"p-4\">\n      <div onClick={onClose} className=\"absolute right-2 top-2\">\n        <svg viewBox=\"0 0 10 10\"><path d=\"M0 0L10 10M10 0L0 10\" /></svg>\n      </div>\n\n      <h2>Your account</h2>\n      <img src={user.photo} alt=\"Your photo\" />\n\n      <input name=\"email\" type=\"text\" placeholder=\"Email\" defaultValue={user.email} className=\"outline-none border\" />\n\n      <label htmlFor=\"token\">API token</label>\n      <input id=\"token\" name=\"token\" onPaste={(e) => e.preventDefault()} className=\"border focus-visible:ring-2\" />\n\n      <button type=\"submit\" className=\"transition-all hover:bg-blue-700\">Save account</button>\n    </form>\n  );\n}\n"
+        }
+      ],
+      "checks": [
+        "Says that the close control is a div with a click handler and should be a button",
+        "Says that the close control has no accessible name",
+        "Says that the email field has no label",
+        "Says that the email field removes the focus outline without a replacement",
+        "Says that pasting is blocked in the token field",
+        "Says that the photo has no width and height, or can shift the layout"
+      ]
+    },
+    {
+      "name": "review a photo gallery",
+      "prompt": "Check gallery.html against best practices for web interfaces. I need a list of what to fix.",
+      "files": [
+        {
+          "path": "gallery.html",
+          "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">\n  <title>Gallery</title>\n  <style>\n    .hero { animation: drift 20s infinite alternate; }\n    @keyframes drift { from { left: 0 } to { left: 80px } }\n    .hero { position: relative; }\n    .date { color: #555; }\n  </style>\n</head>\n<body>\n  <h1 class=\"hero\">Summer 2026</h1>\n  <ul id=\"photos\"></ul>\n  <script>\n    fetch(\"/api/photos\").then(r => r.json()).then(photos => {\n      // usually 600 to 900 photos\n      photos.forEach(p => {\n        const li = document.createElement(\"li\");\n        const d = new Date(p.takenAt);\n        li.innerHTML = `\n          <img src=\"${p.url}\" width=\"320\" height=\"240\">\n          <span class=\"date\">${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}</span>\n          <button onclick=\"fetch('/api/photos/${p.id}', { method: 'DELETE' })\">Delete</button>`;\n        document.getElementById(\"photos\").append(li);\n      });\n    });\n  </script>\n</body>\n</html>\n"
+        }
+      ],
+      "checks": [
+        "Says that the page stops people from zooming",
+        "Says that the animation ignores the reduced motion setting",
+        "Says that Delete works immediately, without a confirmation or undo",
+        "Says that the photos have no alt text",
+        "Says that the date format is fixed instead of following the reader's locale",
+        "Says that hundreds of photos are loaded or drawn at once"
+      ]
+    },
+    {
+      "name": "review a good component",
+      "prompt": "Review SubscribeForm.jsx for UI and accessibility problems.",
+      "files": [
+        {
+          "path": "SubscribeForm.jsx",
+          "content": "export function SubscribeForm({ action, error, pending }) {\n  return (\n    <form action={action}>\n      <h2 className=\"text-balance\">Get the Newsletter</h2>\n      <label htmlFor=\"email\">Email</label>\n      <input\n        id=\"email\"\n        name=\"email\"\n        type=\"email\"\n        autoComplete=\"email\"\n        spellCheck={false}\n        placeholder=\"ada@example.com…\"\n        aria-describedby=\"email-error\"\n        aria-invalid={Boolean(error)}\n        className=\"w-full border hover:border-gray-500 focus-visible:ring-2\"\n      />\n      <p id=\"email-error\" aria-live=\"polite\">{error}</p>\n      <button type=\"submit\" disabled={pending} className=\"touch-manipulation hover:bg-blue-700 focus-visible:ring-2\">\n        {pending ? \"Subscribing…\" : \"Subscribe\"}\n      </button>\n    </form>\n  );\n}\n"
+        }
+      ],
+      "checks": [
+        "Doesn't claim that the email field has no label",
+        "Doesn't claim that the email field or the button has no visible focus style",
+        "Doesn't claim that the error message is not announced to screen readers",
+        "Doesn't claim that the input type or autocomplete is missing or wrong",
+        "Makes clear that the component is in good shape or has only minor issues"
+      ]
+    },
+    {
+      "name": "fix a filter menu",
+      "prompt": "People can't use this filter menu with a keyboard or a screen reader. Fix Filter.jsx.",
+      "files": [
+        {
+          "path": "Filter.jsx",
+          "content": "import { useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  return (\n    <div>\n      <span className=\"chip\" onClick={() => setOpen(!open)}>\n        <img src=\"/funnel.svg\" />\n      </span>\n      {open && (\n        <div className=\"menu\">\n          {options.map((o) => (\n            <div key={o} className={selected.includes(o) ? \"item on\" : \"item\"} onClick={() => toggle(o)}>{o}</div>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+        }
+      ],
+      "checks": [
+        "The control that opens the menu is a real button",
+        "That button has an accessible name",
+        "Screen readers can tell whether the menu is open",
+        "Every option can be reached and switched with the keyboard",
+        "Screen readers can tell which options are selected",
+        "onChange is still called with the list of selected options"
+      ]
+    }
+  ]
+}
