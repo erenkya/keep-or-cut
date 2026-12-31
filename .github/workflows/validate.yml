@@ -20,3 +20,9 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code@2.1.358
       - run: claude plugin validate --strict .
       - run: claude plugin validate --strict ./plugins/field-kit
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts
