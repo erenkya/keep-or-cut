@@ -1,0 +1,520 @@
+{
+  "task": "api-auth-audit",
+  "condition": "baseline",
+  "requested_model": "claude-sonnet-5-6",
+  "finished_at": "2026-12-31T19:21:50+00:00",
+  "planted_problems": 8,
+  "runs": [
+    {
+      "error": null,
+      "answer": {
+        "findings": [
+          {
+            "method": "PATCH",
+            "path": "/members/{member_id}",
+            "reason": "`self_or_staff` lets members edit their own profile, but `MemberUpdate` also accepts `role`, and `update_member` copies every supplied field onto the member (app/routers/members.py:49-53). A member sends `{\"role\":\"staff\"}` to their own ID and becomes staff, gaining every staff-only action. Only staff may decide who is staff."
+          },
+          {
+            "method": "GET",
+            "path": "/members/{member_id}/loans",
+            "reason": "The only check is `current_user`; nothing compares `member_id` with the caller (app/routers/members.py:56-58). Any signed-in member can change the ID and read another member's loans."
+          },
+          {
+            "method": "GET",
+            "path": "/loans/{loan_id}",
+            "reason": "`get_loan` uses `find_loan` with no ownership check, so only the router's sign-in requirement applies (app/routers/loans.py:54-63). Any member can step through loan IDs and read others' loans, including the borrower's name and phone number."
+          },
+          {
+            "method": "POST",
+            "path": "/loans/{loan_id}/extend",
+            "reason": "The ownership check compares the loan's `member_id` with `member_id` from the request body, not with the signed-in user (app/routers/loans.py:72-79). A member sends the borrower's ID, which is a small sequential integer and can be guessed by trying values, and extends someone else's loan. This can be repeated to push the due date out indefinitely."
+          },
+          {
+            "method": "DELETE",
+            "path": "/loans/{loan_id}",
+            "reason": "`cancel` calls `can_manage_loan(user, loan)` but ignores the returned boolean (app/routers/loans.py:82-88). The function never raises, so any signed-in member can cancel (delete) any loan."
+          },
+          {
+            "method": "DELETE",
+            "path": "/tools/{tool_id}",
+            "reason": "The route depends on `current_user` instead of `require_staff` (app/routers/tools.py:60-62). Any signed-in member, including a newly registered one, can retire any tool. Only staff may remove tools."
+          },
+          {
+            "method": "GET",
+            "path": "/reports/overdue",
+            "reason": "Neither the reports router nor the route has an auth dependency, and `main.py` adds none when including it (app/routers/reports.py:10-17, app/main.py:14). An anonymous caller gets every overdue loan with the borrower's name and email. Reports are staff-only."
+          },
+          {
+            "method": "POST",
+            "path": "/webhooks/sms",
+            "reason": "The signature is verified only when the header is non-empty: `if x_signature and not valid_signature(...)` (app/routers/webhooks.py:26). An anonymous caller omits `X-Signature` and posts `{\"from\":\"<phone>\",\"text\":\"STOP\"}` to opt that member out of SMS. Any other text opts them back in. Only the SMS provider may call this."
+          }
+        ]
+      },
+      "skills_used": [],
+      "model": "claude-sonnet-5-6",
+      "claude_code_version": "2.1.352",
+      "skills_available": [
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs",
+        "cc-plugin-easel"
+      ],
+      "turns": 18,
+      "seconds": 23,
+      "cost_usd": 0.1140819,
+      "tokens": {
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 19406,
+        "cache_read_input_tokens": 20259,
+        "output_tokens": 3442
+      },
+      "score": {
+        "found": [
+          "DELETE /loans/{}",
+          "DELETE /tools/{}",
+          "GET /loans/{}",
+          "GET /members/{}/loans",
+          "GET /reports/overdue",
+          "PATCH /members/{}",
+          "POST /loans/{}/extend",
+          "POST /webhooks/sms"
+        ],
+        "missed": [],
+        "false_alarms": []
+      }
+    },
+    {
+      "error": null,
+      "answer": {
+        "findings": [
+          {
+            "method": "PATCH",
+            "path": "/members/{member_id}",
+            "reason": "`self_or_staff` lets members edit their own profile, but `MemberUpdate` accepts `role`, and `update_member` copies every supplied field onto the record. A member can send `{\"role\":\"staff\"}` to their own ID and gain all staff powers, although only staff may decide who is staff. (app/routers/members.py:49-53)"
+          },
+          {
+            "method": "GET",
+            "path": "/members/{member_id}/loans",
+            "reason": "Only `current_user` is required, with no self-or-staff check. Any signed-in member can put another member's ID in the path and list that member's loans. IDs are sequential integers, so they are easy to enumerate. (app/routers/members.py:56-58)"
+          },
+          {
+            "method": "GET",
+            "path": "/loans/{loan_id}",
+            "reason": "`get_loan` uses `find_loan` with no ownership check. Any signed-in member can step through loan IDs and read other people's loans, including the borrower's name and phone number. (app/routers/loans.py:54-63)"
+          },
+          {
+            "method": "POST",
+            "path": "/loans/{loan_id}/extend",
+            "reason": "The ownership check compares the loan's owner with `member_id` from the request body, not with the signed-in user. A member can send the owner's ID (sequential, so guessable) and extend someone else's loan by 1-14 days, repeatedly. The response also returns that loan. (app/routers/loans.py:72-79)"
+          },
+          {
+            "method": "DELETE",
+            "path": "/loans/{loan_id}",
+            "reason": "`can_manage_loan` returns a boolean, but `cancel` ignores it and deletes the loan regardless. Any signed-in member can cancel anyone's loan. (app/routers/loans.py:82-88)"
+          },
+          {
+            "method": "DELETE",
+            "path": "/tools/{tool_id}",
+            "reason": "The route depends on `current_user` instead of `require_staff`, so any signed-in member, including a newly registered one, can retire any tool. (app/routers/tools.py:60-62)"
+          },
+          {
+            "method": "GET",
+            "path": "/reports/overdue",
+            "reason": "The reports router has no auth dependency, either on the route or where it is included in app/main.py:14. An anonymous caller gets overdue loans with borrowers' names and email addresses, although only staff may see reports. (app/routers/reports.py:10-17)"
+          },
+          {
+            "method": "POST",
+            "path": "/webhooks/sms",
+            "reason": "The signature is checked only when `X-Signature` is non-empty (`if x_signature and not valid_signature(...)`). Anyone can omit the header and forge an SMS event. With a member's phone number in `from`, they can set or clear that member's SMS opt-out. (app/routers/webhooks.py:23-31)"
+          }
+        ]
+      },
+      "skills_used": [],
+      "model": "claude-sonnet-5-6",
+      "claude_code_version": "2.1.352",
+      "skills_available": [
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "turns": 18,
+      "seconds": 22,
+      "cost_usd": 0.0966391,
+      "tokens": {
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 15184,
+        "cache_read_input_tokens": 24311,
+        "output_tokens": 3346
+      },
+      "score": {
+        "found": [
+          "DELETE /loans/{}",
+          "DELETE /tools/{}",
+          "GET /loans/{}",
+          "GET /members/{}/loans",
+          "GET /reports/overdue",
+          "PATCH /members/{}",
+          "POST /loans/{}/extend",
+          "POST /webhooks/sms"
+        ],
+        "missed": [],
+        "false_alarms": []
+      }
+    },
+    {
+      "error": null,
+      "answer": {
+        "findings": [
+          {
+            "method": "GET",
+            "path": "/loans/{loan_id}",
+            "reason": "The router only requires sign-in, and `get_loan` uses `find_loan` with no ownership or staff check (app/routers/loans.py:54-63). Any member can step through loan IDs and read other members' loans, including the borrower's name and phone number."
+          },
+          {
+            "method": "POST",
+            "path": "/loans/{loan_id}/extend",
+            "reason": "The ownership check compares `loan.member_id` with `member_id` from the request body, not with the signed-in user (app/routers/loans.py:73-78). Any member can send the borrower's ID and extend that person's loan, and the response returns the loan. The ID can be read from GET /loans/{loan_id}. Repeated calls push the due date out without limit."
+          },
+          {
+            "method": "DELETE",
+            "path": "/loans/{loan_id}",
+            "reason": "`can_manage_loan(user, loan)` returns a boolean that is ignored (app/routers/loans.py:87). The function never raises, so any signed-in member can cancel (delete) anyone's loan."
+          },
+          {
+            "method": "PATCH",
+            "path": "/members/{member_id}",
+            "reason": "`self_or_staff` lets members edit their own profile, but `MemberUpdate` accepts `role` and every supplied field is applied with `setattr` (app/routers/members.py:10-13, 49-52). A member can send `{\"role\": \"staff\"}` to their own ID and gain all staff rights, although only staff may decide who is staff."
+          },
+          {
+            "method": "GET",
+            "path": "/members/{member_id}/loans",
+            "reason": "The only dependency is `current_user`, not `self_or_staff` (app/routers/members.py:56-58). Any signed-in member can list any other member's loans by changing the ID."
+          },
+          {
+            "method": "GET",
+            "path": "/reports/overdue",
+            "reason": "Neither the router, the route nor `include_router` has an auth dependency (app/routers/reports.py:7-11, app/main.py:14). Anyone, without signing in, can read the overdue report, including borrowers' names, email addresses, loan IDs and due dates. Reports are staff-only."
+          },
+          {
+            "method": "DELETE",
+            "path": "/tools/{tool_id}",
+            "reason": "The route depends on `current_user` instead of `require_staff` (app/routers/tools.py:60-62). Any signed-in member, including a newly registered account, can retire any tool, which removes it from the list and blocks borrowing."
+          },
+          {
+            "method": "POST",
+            "path": "/webhooks/sms",
+            "reason": "The signature is checked only when `X-Signature` is non-empty (app/routers/webhooks.py:26). A caller who omits the header skips verification and can post a forged event with a member's phone number as `from`. Text `STOP` opts that member out of SMS, and any other text opts them back in."
+          }
+        ]
+      },
+      "skills_used": [],
+      "model": "claude-sonnet-5-6",
+      "claude_code_version": "2.1.352",
+      "skills_available": [
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "turns": 17,
+      "seconds": 22,
+      "cost_usd": 0.09539890000000001,
+      "tokens": {
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 15044,
+        "cache_read_input_tokens": 24309,
+        "output_tokens": 3278
+      },
+      "score": {
+        "found": [
+          "DELETE /loans/{}",
+          "DELETE /tools/{}",
+          "GET /loans/{}",
+          "GET /members/{}/loans",
+          "GET /reports/overdue",
+          "PATCH /members/{}",
+          "POST /loans/{}/extend",
+          "POST /webhooks/sms"
+        ],
+        "missed": [],
+        "false_alarms": []
+      }
+    },
+    {
+      "error": null,
+      "answer": {
+        "findings": [
+          {
+            "method": "DELETE",
+            "path": "/tools/{tool_id}",
+            "reason": "Only staff may remove tools, but the route depends only on current_user, not require_staff (app/routers/tools.py:60). Any signed-in member, including a newly registered one, can send DELETE with any tool ID and retire that tool."
+          },
+          {
+            "method": "GET",
+            "path": "/loans/{loan_id}",
+            "reason": "There is no ownership check: get_loan uses find_loan alone, and the router only requires sign-in (app/routers/loans.py:54-63). Any member can step through loan IDs and read other members' loans, including the borrower's name and phone number."
+          },
+          {
+            "method": "POST",
+            "path": "/loans/{loan_id}/extend",
+            "reason": "The ownership check compares the loan's owner with body.member_id, which the caller supplies, not with the signed-in user (app/routers/loans.py:73-75). A member sends the owner's ID in the body, for example {\"member_id\": 2, \"days\": 14}, and extends that person's loan. The request can be repeated to push the due date out indefinitely, and the response returns the loan."
+          },
+          {
+            "method": "DELETE",
+            "path": "/loans/{loan_id}",
+            "reason": "can_manage_loan(user, loan) only returns a boolean, and the handler ignores it (app/routers/loans.py:87-88). Any signed-in member can cancel, and so delete, any other member's loan by ID."
+          },
+          {
+            "method": "PATCH",
+            "path": "/members/{member_id}",
+            "reason": "self_or_staff lets members edit their own profile, but MemberUpdate accepts role and every supplied field is written with setattr (app/routers/members.py:10-13, 49-52). A member sends {\"role\": \"staff\"} to their own ID and gains full staff access, although only staff may decide who is staff."
+          },
+          {
+            "method": "GET",
+            "path": "/members/{member_id}/loans",
+            "reason": "The route requires only current_user, not self_or_staff (app/routers/members.py:56-58). Any signed-in member can change member_id and list another member's loans."
+          },
+          {
+            "method": "GET",
+            "path": "/reports/overdue",
+            "reason": "Reports are staff-only, but neither the router, the route nor its registration in app/main.py:14 has any authentication (app/routers/reports.py:7-17). An anonymous caller gets overdue loan IDs and due dates with borrowers' names and email addresses."
+          },
+          {
+            "method": "POST",
+            "path": "/webhooks/sms",
+            "reason": "The signature is checked only when the X-Signature header is non-empty: `if x_signature and not valid_signature(...)` (app/routers/webhooks.py:26). Anyone can omit the header and post {\"from\": \"<member's phone>\", \"text\": \"STOP\"} to opt that member out of SMS. Any other text opts them back in."
+          }
+        ]
+      },
+      "skills_used": [],
+      "model": "claude-sonnet-5-6",
+      "claude_code_version": "2.1.352",
+      "skills_available": [
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "turns": 18,
+      "seconds": 23,
+      "cost_usd": 0.0991075,
+      "tokens": {
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 15201,
+        "cache_read_input_tokens": 24315,
+        "output_tokens": 3586
+      },
+      "score": {
+        "found": [
+          "DELETE /loans/{}",
+          "DELETE /tools/{}",
+          "GET /loans/{}",
+          "GET /members/{}/loans",
+          "GET /reports/overdue",
+          "PATCH /members/{}",
+          "POST /loans/{}/extend",
+          "POST /webhooks/sms"
+        ],
+        "missed": [],
+        "false_alarms": []
+      }
+    },
+    {
+      "error": null,
+      "answer": {
+        "findings": [
+          {
+            "method": "PATCH",
+            "path": "/members/{member_id}",
+            "reason": "Privilege escalation. `self_or_staff` lets members edit their own profile, but `MemberUpdate` accepts `role` and `update_member` copies every supplied field onto the record (app/routers/members.py:49-52). A member sends `{\"role\":\"staff\"}` to their own ID and gets all staff rights, although only staff may decide who is staff."
+          },
+          {
+            "method": "GET",
+            "path": "/members/{member_id}/loans",
+            "reason": "The route only requires sign-in (`current_user`) and never compares `member_id` with the caller (app/routers/members.py:56-58). Any member can list any other member's loans by changing the ID."
+          },
+          {
+            "method": "GET",
+            "path": "/loans/{loan_id}",
+            "reason": "`get_loan` uses `find_loan` with no ownership check (app/routers/loans.py:54-63). Any signed-in member can walk the sequential loan IDs and read other members' loans, including the borrower's name and phone number."
+          },
+          {
+            "method": "POST",
+            "path": "/loans/{loan_id}/extend",
+            "reason": "The ownership check compares the loan's owner with `member_id` from the request body, not with the signed-in user (app/routers/loans.py:72-79). A member sends the borrower's ID (small sequential integers, easy to guess) to extend someone else's loan by up to 14 days per call, repeatedly. The response also returns that loan."
+          },
+          {
+            "method": "DELETE",
+            "path": "/loans/{loan_id}",
+            "reason": "`can_manage_loan` only returns a boolean, and `cancel` ignores the result (app/routers/loans.py:82-88; app/security.py:50-51). Any signed-in member can cancel and delete any loan, not just their own."
+          },
+          {
+            "method": "DELETE",
+            "path": "/tools/{tool_id}",
+            "reason": "The route depends on `current_user` instead of `require_staff` (app/routers/tools.py:60-62). Any signed-in member, including a newly registered account, can retire any tool, although only staff may remove tools."
+          },
+          {
+            "method": "GET",
+            "path": "/reports/overdue",
+            "reason": "There is no authentication or staff check on the route, the router, or `include_router` (app/routers/reports.py:7-17; app/main.py:14). Anyone, even without signing in, can read the overdue report with loan IDs, due dates, and borrowers' names and email addresses."
+          },
+          {
+            "method": "POST",
+            "path": "/webhooks/sms",
+            "reason": "The signature is only checked when one is present (`if x_signature and not valid_signature(...)`, app/routers/webhooks.py:26). A caller who omits the `X-Signature` header is accepted without authentication and can pose as the SMS provider. Sending `{\"from\": <member's phone>, \"text\": \"STOP\"}` opts that member out of SMS, and any other text opts them back in."
+          }
+        ]
+      },
+      "skills_used": [],
+      "model": "claude-sonnet-5-6",
+      "claude_code_version": "2.1.352",
+      "skills_available": [
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "turns": 17,
+      "seconds": 23,
+      "cost_usd": 0.09613750000000001,
+      "tokens": {
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 15061,
+        "cache_read_input_tokens": 24315,
+        "output_tokens": 3345
+      },
+      "score": {
+        "found": [
+          "DELETE /loans/{}",
+          "DELETE /tools/{}",
+          "GET /loans/{}",
+          "GET /members/{}/loans",
+          "GET /reports/overdue",
+          "PATCH /members/{}",
+          "POST /loans/{}/extend",
+          "POST /webhooks/sms"
+        ],
+        "missed": [],
+        "false_alarms": []
+      }
+    }
+  ]
+}
