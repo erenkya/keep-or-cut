@@ -3,7 +3,7 @@
 `claude-code-field-kit` is a Claude Code plugin with skills, hooks, a review agent and CLAUDE.md templates.
 Each skill is tested on the same tasks with and without it, and the results are published either way.
 
-**Status:** 0 of 43 planned commits done.
+**Status:** 7 of 43 planned commits done.
 
 ## Rules for this repo
 
@@ -61,13 +61,13 @@ LESSONS.md
 
 | Done | # | Commit | What it contains | Hash |
 |---|---|---|---|---|
-| [ ] | 01 | `docs: add roadmap` | This file | |
-| [ ] | 02 | `chore: add license and gitignore` | MIT license, ignored files | |
-| [ ] | 03 | `docs: add readme` | Goal, status, how AI was used | |
-| [ ] | 04 | `docs: add CLAUDE.md for this repo` | The rules above, as instructions for the agent | |
-| [ ] | 05 | `feat(plugin): add manifest and marketplace` | `plugin.json`, `marketplace.json` | |
-| [ ] | 06 | `ci: validate plugin on every push` | `claude plugin validate` in GitHub Actions | |
-| [ ] | 07 | `feat(scripts): sync roadmap from commit trailers` | Ticks boxes and fills in hashes | |
+| [x] | 01 | `docs: add roadmap` | This file | [`232b9e9`](../../commit/232b9e9b73b34a074e307fa7a0af49e9a58baf81) |
+| [x] | 02 | `chore: add license and gitignore` | MIT license, ignored files | [`827ff53`](../../commit/827ff53e93906a4e3abb1991eae7b8c85dba2d08) |
+| [x] | 03 | `docs: add readme` | Goal, status, how AI was used | [`9852f87`](../../commit/9852f8785366eab3e38406a381ee8c1d1172bc08) |
+| [x] | 04 | `docs: add CLAUDE.md for this repo` | The rules above, as instructions for the agent | [`2671848`](../../commit/267184816192df8195fb310108127bb4582cb3cc) |
+| [x] | 05 | `feat(plugin): add manifest and marketplace` | `plugin.json`, `marketplace.json` | [`ac5e7d8`](../../commit/ac5e7d80d25ebca3768f7255c253a2b01d287c9f) |
+| [x] | 06 | `ci: validate plugin on every push` | `claude plugin validate` in GitHub Actions | [`de61a4b`](../../commit/de61a4b46781f5950f78676517f1399bd1fc778a) |
+| [x] | 07 | `feat(scripts): sync roadmap from commit trailers` | Ticks boxes and fills in hashes | [`106bfb1`](../../commit/106bfb15c0fab9306f3d26123dff78039d86f2cd) |
 
 ## M1 First measured skill: `api-auth-audit`
 
