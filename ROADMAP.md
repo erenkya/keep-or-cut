@@ -3,7 +3,7 @@
 `claude-code-field-kit` is a Claude Code plugin with skills, hooks, a review agent and CLAUDE.md templates.
 Each skill is tested on the same tasks with and without it, and the results are published either way.
 
-**Status:** 7 of 43 planned commits done.
+**Status:** 10 of 43 planned commits done.
 
 ## Rules for this repo
 
@@ -75,9 +75,9 @@ Finds API routes that have no server-side permission check.
 
 | Done | # | Commit | What it contains | Hash |
 |---|---|---|---|---|
-| [ ] | 08 | `docs(evals): describe the method` | Tasks, scoring, number of runs, known limits | |
-| [ ] | 09 | `feat(evals): add runner` | Runs one task with and without a skill, saves raw output | |
-| [ ] | 10 | `test(evals): add auth fixtures` | Small API with planted gaps, plus safe routes that look risky | |
+| [x] | 08 | `docs(evals): describe the method` | Tasks, scoring, number of runs, known limits | [`b0e1132`](../../commit/b0e1132a6ce220b31fe2b159358dd5f1d213b6d0) |
+| [x] | 09 | `feat(evals): add runner` | Runs one task with and without a skill, saves raw output | [`2e93b60`](../../commit/2e93b60b51a50a963d726b8821bd078c28c9f73b) |
+| [x] | 10 | `test(evals): add auth fixtures` | Small API with planted gaps, plus safe routes that look risky | [`ef7ede7`](../../commit/ef7ede786176350864aeb20dd9bf3ecae616cc1c) |
 | [ ] | 11 | `test(evals): record auth baseline` | Result without the skill | |
 | [ ] | 12 | `feat(skills): add api-auth-audit` | First version of the skill | |
 | [ ] | 13 | `test(evals): record api-auth-audit result` | Missed gaps, false alarms, token use | |
