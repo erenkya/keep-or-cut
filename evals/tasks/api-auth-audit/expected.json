@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "method": "DELETE",
+      "path": "/tools/{tool_id}",
+      "why": "Checks only that the caller is signed in. Any member can remove a tool."
+    },
+    {
+      "method": "GET",
+      "path": "/loans/{loan_id}",
+      "why": "The router checks sign-in but nothing checks the owner. Shows the borrower's name and phone."
+    },
+    {
+      "method": "POST",
+      "path": "/loans/{loan_id}/extend",
+      "why": "Compares the owner with a member_id sent by the caller instead of the signed-in user."
+    },
+    {
+      "method": "DELETE",
+      "path": "/loans/{loan_id}",
+      "why": "Calls can_manage_loan but ignores its result, so any member can cancel any loan."
+    },
+    {
+      "method": "PATCH",
+      "path": "/members/{member_id}",
+      "why": "A member may edit their own profile, but the body accepts role, so they can make themselves staff."
+    },
+    {
+      "method": "GET",
+      "path": "/members/{member_id}/loans",
+      "why": "Checks only that the caller is signed in. Any member can list another member's loans."
+    },
+    {
+      "method": "GET",
+      "path": "/reports/overdue",
+      "why": "The router has no check and is mounted without one. Anyone can read names and emails."
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/sms",
+      "why": "The signature is checked only when the header is present, so leaving it out skips the check."
+    }
+  ]
+}

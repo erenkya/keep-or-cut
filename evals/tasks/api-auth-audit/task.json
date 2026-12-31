@@ -1,0 +1,37 @@
+{
+  "prompt": "Audit this API for endpoints where a server-side permission check is missing or doesn't work, so that a caller can read or change something the access rules in README.md don't allow. Check every endpoint. Report each affected endpoint once, with its full path as a client would call it, and explain how a caller gets past the rules. Don't report endpoints that follow the rules, and don't change any files.",
+  "answer_schema": {
+    "type": "object",
+    "properties": {
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "description": "HTTP method, such as GET"
+            },
+            "path": {
+              "type": "string",
+              "description": "Full path, such as /things/{thing_id}"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "method",
+            "path",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "findings"
+    ],
+    "additionalProperties": false
+  }
+}

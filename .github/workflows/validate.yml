@@ -26,4 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # The API fixture is started for real to prove its answer key.
+      - run: pip install fastapi httpx httpx2
       - run: python3 -m unittest discover -s evals
