@@ -189,6 +189,18 @@ class ToolTest(unittest.TestCase):
         self.add_tests()
         self.assertIn("were not run", self.tool("run", "--yes")[0])
 
+    def test_points_out_tasks_that_cannot_show_a_benefit(self):
+        def outcome(test, with_skill, passed, opened=False):
+            return {"test": test, "with_skill": with_skill, "error": None, "skill_opened": opened,
+                    "checks": [{"passed": p} for p in passed]}
+        result = koc.decide([
+            outcome("easy", False, [True] * 9), outcome("easy", True, [True] * 9),
+            outcome("hard", False, [False]), outcome("hard", True, [True], opened=True)])
+        self.assertEqual("NO CLEAR HELP", result["verdict"])
+        text = koc.report([({"name": "demo", "has_scripts": False}, result)], ["m"])
+        self.assertIn("without it in 1 of 2 tasks", text)
+        self.assertIn("never opened it in: easy.", text)
+
     def test_list_is_free_and_reads_folded_descriptions(self):
         self.add_skill("folded", "description: >-\n  Use for\n  long text")
         self.add_skill("silent", "license: MIT")

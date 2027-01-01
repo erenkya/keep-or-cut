@@ -326,6 +326,11 @@ def decide(outcomes):
     off = [o for o in outcomes if not o["with_skill"]]
     result = {"with": rate(on), "without": rate(off),
               "opened": sum(o["skill_opened"] for o in on), "tries": len(on)}
+    tasks = list(dict.fromkeys(o["test"] for o in outcomes))
+    result["tasks"] = len(tasks)
+    result["too_easy"] = [t for t in tasks if rate([o for o in off if o["test"] == t]) == 1]
+    result["not_opened_in"] = [t for t in tasks
+                               if not any(o["skill_opened"] for o in on if o["test"] == t)]
     gap = result["with"] - result["without"]
     if not result["opened"]:
         result.update(verdict="NEVER OPENED", why="Claude never opened this skill. "
@@ -354,6 +359,11 @@ def report(rows, models, unreviewed=()):
     lines += ["", f"The percentages show how many checks were met. Model: {', '.join(models) or 'unknown'}.", ""]
     for skill, result in rows:
         lines.append(f"- **{skill['name']}**: {result['why']}")
+        if result["verdict"] in ("NO CLEAR HELP", "HURTS") and result["too_easy"]:
+            lines.append(f"  Claude got everything right without it in {len(result['too_easy'])} of "
+                         f"{result['tasks']} tasks. Those were too easy to show a benefit, so try harder ones.")
+        if result.get("not_opened_in") and result["verdict"] != "NEVER OPENED":
+            lines.append(f"  Claude never opened it in: {', '.join(result['not_opened_in'])}.")
         if skill["has_scripts"]:
             lines.append("  It comes with scripts, which were not run, so it may do better in real use.")
     if unreviewed:
