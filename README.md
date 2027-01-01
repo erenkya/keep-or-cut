@@ -229,7 +229,7 @@ Claude Code has its own `claude plugin eval`, which also compares results with a
 
 **The first bug it found was its own.** In the first real run, `fix-typos` got only 75%, with and without the skill. The Judge couldn't see the original file, so it failed checks like "no sentence was added". Now it gets the starting files, and the same tasks score 100%.
 
-**Next: skills that many people use.** The tasks for three of them are in [experiments/popular-skills](experiments/popular-skills). There are no results yet.
+**Next: skills that many people use.** The first try with one of them is in [experiments/popular-skills](experiments/popular-skills). Most of the tasks turned out too easy to tell, so the report now points that out.
 
 ## Working on the code
 

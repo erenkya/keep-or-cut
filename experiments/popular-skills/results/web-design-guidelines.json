@@ -1,0 +1,1293 @@
+{
+  "result": {
+    "with": 0.9347826086956522,
+    "without": 0.9021739130434783,
+    "opened": 11,
+    "tries": 16,
+    "tasks": 4,
+    "too_easy": [
+      "review a settings form",
+      "review a photo gallery",
+      "fix a filter menu"
+    ],
+    "not_opened_in": [
+      "fix a filter menu"
+    ],
+    "verdict": "NO CLEAR HELP",
+    "why": "The skill made no clear difference in these tasks."
+  },
+  "tries": [
+    {
+      "test": "review a settings form",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0460284,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nProblems in `SettingsForm.jsx`:\n\n**Accessibility**\n\n- **Line 4–6: the close control is a clickable `<div>`.** It can't be reached or activated from the keyboard and has no role. It also has no accessible name, because the SVG has no title or label. Use `<button type=\"button\" aria-label=\"Close\">` and add `aria-hidden=\"true\"` to the SVG.\n- **Line 11: the email input has no label.** A placeholder isn't a substitute, because it disappears once the user types and has poor contrast. Add `<label htmlFor=\"email\">` and an `id`.\n- **Line 11: `outline-none` with no replacement focus style.** Keyboard users get no visible focus indicator. Compare line 14, which does add `focus-visible:ring-2`.\n- **Line 11: `type=\"text\"` on an email field.** Use `type=\"email\"` with `autoComplete=\"email\"`. That gives the right mobile keyboard and built-in validation, and lets autofill work.\n- **Line 14: `onPaste` calls `preventDefault()`.** Blocking paste on a token field is hostile. It breaks password managers and assistive tech, and users can't paste a long token. Remove it.\n- **Line 14: the token input has no `type` or `autoComplete`.** Consider `type=\"password\"` (or a reveal toggle) and `autoComplete=\"off\"` or a fitting value, since this is a secret.\n- **Line 9: the `alt` text is weak.** \"Your photo\" is vague. Use something like \"Profile photo of {name}\", or `alt=\"\"` if the image is purely decorative.\n- **Line 3: the form has no accessible name.** Add `aria-labelledby` pointing to the `<h2>` (give the heading an `id`). Also, the form isn't a dialog as written. If it's shown as a modal, it needs `role=\"dialog\"`, `aria-modal`, focus management, and Escape-to-close.\n- **Line 3: `onSubmit={onSave}` with no `preventDefault`.** This depends on `onSave` to stop a full page reload. It's safer to wrap it in a handler that does so.\n\n**UI / Layout**\n\n- **Line 4: `absolute` positioning with no `relative` on the form (line 3).** The close icon will anchor to whichever ancestor is positioned, so it may land in the wrong place. Add `relative` to the form.\n- **Line 5: the SVG has no width or height.** The icon will scale unpredictably, and the hit area is tiny. Give it an explicit size (such as `h-4 w-4`) and pad the button so the target is at least 24×24 px, ideally 44×44 px. The path also has no `stroke`, so it may render invisibly.\n- **Lines 8–16: no spacing or layout between fields.** Labels, inputs, and the button have no vertical spacing, grouping, or width classes, so they'll stack tightly. Use a `space-y-*` or flex-column wrapper and `w-full` inputs.\n- **Line 9: the `<img>` has no size or shape constraints.** The photo can render at its natural size and cause layout shift. Add `width`/`height` or classes like `h-16 w-16 rounded-full object-cover`.\n- **Lines 11 and 14: inconsistent input styling.** The email input has `outline-none border` and the token input has `border focus-visible:ring-2`. Share one consistent class set.\n- **Line 16: `transition-all` with only a hover background change.** Use `transition-colors`. There's also no base background or text color, no `focus-visible` style, and no disabled or loading state, so users can double-submit.\n- **Line 16: the button's hover state is the only visual feedback.** There's no success or error feedback after saving, and no validation messages (`aria-invalid`, `aria-describedby`, or a live region).\n\n**Other**\n\n- **Line 9: `user.photo` and `user.email` are used with no null guard.** A missing `user` will crash the render.\n- **Line 1: `onClose` is required but not guarded.** There's also no Cancel button next to Save.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Line 4–6 bullet says the close control is a clickable div and should be a button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "The same bullet says it has no accessible name because the SVG has no title or label."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "Line 11 bullet says the email input has no label."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "Line 11 bullet says outline-none with no replacement focus style leaves no visible focus indicator."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "Line 14 bullet says onPaste preventDefault blocks pasting in the token field."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "The img bullet says it has no size constraints, can cause layout shift, and suggests width/height."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0748516,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SettingsForm.jsx\n\nSettingsForm.jsx:4 - `<div onClick>` used as the close button → use `<button type=\"button\">`. Also has no keyboard handler and no focus.\nSettingsForm.jsx:4 - close control has no accessible name → add `aria-label=\"Close\"`.\nSettingsForm.jsx:5 - decorative SVG icon missing `aria-hidden=\"true\"`.\nSettingsForm.jsx:8 - heading \"Your account\" is `<h2>` with no `<h1>` → check the heading hierarchy. Also not Title Case (\"Your Account\").\nSettingsForm.jsx:9 - `<img>` missing `width`/`height` (causes layout shift). `alt=\"Your photo\"` is vague and redundant; use something like \"Profile photo of {name}\".\nSettingsForm.jsx:11 - email input has no `<label>` or `aria-label`. A placeholder isn't a label.\nSettingsForm.jsx:11 - `type=\"text\"` → `type=\"email\"` with `inputMode=\"email\"`.\nSettingsForm.jsx:11 - missing `autoComplete=\"email\"` and `spellCheck={false}`.\nSettingsForm.jsx:11 - `outline-none` with no focus replacement, so keyboard focus is invisible → add `focus-visible:ring-*`.\nSettingsForm.jsx:11 - placeholder \"Email\" should end with `…` and show an example pattern (e.g. \"you@example.com…\").\nSettingsForm.jsx:14 - `onPaste` with `preventDefault` blocks pasting. This is an anti-pattern, and it is especially bad for API tokens. Remove it.\nSettingsForm.jsx:14 - token input missing `autoComplete=\"off\"` and `spellCheck={false}`.\nSettingsForm.jsx:16 - `transition-all` → list properties explicitly (e.g. `transition-colors`).\nSettingsForm.jsx:16 - button has `hover:` but no visible focus state → add `focus-visible:ring-*`.\nSettingsForm.jsx:16 - no loading or disabled feedback during save. Show a spinner with \"Saving…\".\nSettingsForm.jsx:3 - no inline error display and no `aria-live=\"polite\"` region for validation or save results. Nothing focuses the first error on submit.\nSettingsForm.jsx:3 - `onSubmit={onSave}` has no `preventDefault` here, so the page may reload unless `onSave` handles it. Check this.\nSettingsForm.jsx:4 - `absolute` positioning with no `relative` on the form → the close button may anchor to the wrong ancestor.\nSettingsForm.jsx:1 - no handling for a missing `user.photo` or `user.email` (empty state).\nSettingsForm.jsx:1 - no warning about unsaved changes when `onClose` is called.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Line 4 entry says the div with onClick is used as the close button and should be a button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "Line 4 entry says the close control has no accessible name and suggests aria-label."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "Line 11 entry says the email input has no label or aria-label and a placeholder isn't a label."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "Line 11 entry says outline-none with no focus replacement makes keyboard focus invisible."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "Line 14 entry says onPaste preventDefault blocks pasting in the token input."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "Line 9 entry says the img lacks width/height, causing layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.04273640000000001,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nProblems in `SettingsForm.jsx`:\n\n**Accessibility**\n\n- **Lines 4–6, close control:** It's a clickable `<div>` wrapping an SVG.\n  - A div can't be focused, can't be activated from the keyboard, and has no role.\n  - The SVG has no accessible name, so a screen reader announces nothing.\n  - Use `<button type=\"button\" aria-label=\"Close\">`, and add `aria-hidden=\"true\"` to the SVG.\n- **Line 11, email input:** It has no `<label>`. The placeholder is the only text, and it disappears once the user types. It isn't a reliable accessible name.\n  - Add `<label htmlFor=\"email\">` and an `id`.\n  - Use `type=\"email\"` instead of `type=\"text\"`. That gives validation and the right mobile keyboard.\n  - Add `autoComplete=\"email\"`.\n- **Line 11, `outline-none`:** It removes the focus indicator and puts nothing in its place. Keyboard users can't see where they are. The token input on line 14 has a `focus-visible:ring-2` style, so the two fields are also inconsistent.\n- **Line 14, `onPaste` preventDefault:** It blocks pasting into an API token field. That hurts password-manager users and people with motor or cognitive disabilities, and it's a usability problem for everyone. Remove it.\n- **Line 14, token input:**\n  - It has a label but no `type`. A secret token probably should use `type=\"password\"` or have a show/hide toggle.\n  - It's missing `autoComplete` (for example `off` or `new-password`).\n- **Line 9, image alt text:** `alt=\"Your photo\"` is generic and redundant. If the image is decorative, use `alt=\"\"`. Otherwise describe it, for example with the user's name. There are also no `width`/`height` attributes, which can cause layout shift.\n- **Lines 3 and 8, form structure:** The form has no accessible name. Add `aria-labelledby` pointing at the `<h2>` (give the heading an `id`).\n- **Line 3, `onSubmit={onSave}`:** There's no `preventDefault` here. Unless `onSave` handles it, the page reloads. There's also no error or status messaging (`aria-live`, `aria-invalid`, `aria-describedby`) for validation or save results.\n\n**UI**\n\n- **Line 4, positioning:** `absolute` needs a `relative` ancestor. The `<form>` has none, so the close button will position against some other container. The hit area is also tiny (an unpadded 10×10 SVG). Aim for at least 24–44px.\n- **Lines 11 and 14, spacing and layout:** There's no spacing or layout between fields. Inputs, labels and the button will all run together inline. Use a `space-y-*` or flex-column layout and add padding to the inputs.\n- **Line 16, button styling:**\n  - `transition-all` is overly broad. Use `transition-colors`.\n  - There's a hover style but no `focus-visible` style, and no base background or text color. `hover:bg-blue-700` changes from nothing, so text contrast is undefined.\n  - There's no disabled or loading state, so double submits are possible.\n- **Lines 11 and 14, missing states:** Neither input has a `disabled`, `invalid` or `required` style. Only `border` is set, with no color, radius or padding.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "The work says the close control is a clickable div wrapping an SVG and should be a button with aria-label."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "The work states the SVG has no accessible name so a screen reader announces nothing."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "The work says the email input has no label and relies on placeholder only."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "The work says outline-none removes the focus indicator and puts nothing in its place."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "The work says onPaste preventDefault blocks pasting into the API token field."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "The work notes the image has no width/height attributes, which can cause layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0654482,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SettingsForm.jsx\n\n**Accessibility**\n- SettingsForm.jsx:4 - `<div onClick>` close control. Use `<button type=\"button\">`. It has no keyboard handler and no focus.\n- SettingsForm.jsx:4-6 - the icon-only close control has no `aria-label`, for example `aria-label=\"Close settings\"`.\n- SettingsForm.jsx:5 - the decorative SVG needs `aria-hidden=\"true\"`. It also has no width or height, so its size is undefined.\n- SettingsForm.jsx:9 - `alt=\"Your photo\"` is vague. Use something like \"Profile photo of {name}\". The `<img>` has no `width` or `height`, which causes layout shift (CLS). Add `loading=\"lazy\"` if it's below the fold.\n- SettingsForm.jsx:11 - the email input has no `<label>` or `aria-label`. A placeholder is not a label.\n- SettingsForm.jsx:8 - `<h2>` with no `<h1>` before it. Check the heading hierarchy. Title Case is also expected: \"Your Account\".\n- SettingsForm.jsx:3 - there are no inline error messages, no `aria-live` region for save status or validation, and no focus on the first error on submit.\n\n**Focus**\n- SettingsForm.jsx:11 - `outline-none` with no `focus-visible` replacement, so keyboard users see no focus indicator. Add `focus-visible:ring-*`.\n- SettingsForm.jsx:16 - the button has no focus-visible style.\n\n**Forms**\n- SettingsForm.jsx:11 - `type=\"text\"` should be `type=\"email\"`. Also add `autoComplete=\"email\"` and `spellCheck={false}`.\n- SettingsForm.jsx:11 - the placeholder should end with `…` and show an example, like \"name@example.com…\".\n- SettingsForm.jsx:14 - `onPaste` with `preventDefault` blocks paste. This is an anti-pattern, so remove it. An API token is exactly what people paste.\n- SettingsForm.jsx:14 - the token input has no `autoComplete` (use `off`), no `spellCheck={false}`, and no `type`. Consider a masked `type=\"password\"`.\n- SettingsForm.jsx:3 - `onSave` is passed straight to `onSubmit`, so there is no `preventDefault`, no pending or spinner state, and no unsaved-changes warning.\n- SettingsForm.jsx:16 - the submit button has no loading state (\"Saving…\"). \"Save account\" is acceptable, but \"Save Account\" is the Title Case form.\n\n**Animation and interaction**\n- SettingsForm.jsx:16 - `transition-all` should list properties explicitly, for example `transition-colors`. Add `motion-reduce:transition-none`.\n- SettingsForm.jsx:16 - the hover state only changes the background. Add an `active:` state. Also add `touch-action: manipulation`.\n\n**Layout and content handling**\n- SettingsForm.jsx:4 - `absolute` is used but the form has no `relative`, so the close button positions against some unknown ancestor.\n- SettingsForm.jsx:3-16 - the inputs and button have no spacing or layout classes. The inputs lack width and padding, and the token input has no `border-*` or `p-*`.\n- SettingsForm.jsx:9 - if `user.photo` is empty, the image renders broken. There is no fallback for missing data.\n- SettingsForm.jsx:1 - there is no guard for undefined `user`.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Line 4 entry says the close control is a div with onClick and should be a button type=button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "Line 4-6 entry says the icon-only close control has no aria-label, i.e. no accessible name."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "Line 11 entry says the email input has no label or aria-label and a placeholder is not a label."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "Line 11 focus entry says outline-none with no focus-visible replacement leaves keyboard users with no focus indicator."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "Line 14 entry says onPaste preventDefault blocks pasting in the token input."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "Line 9 entry says the img has no width or height, which causes layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0425525,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nReview of `SettingsForm.jsx`:\n\n**Accessibility**\n\n- **Lines 4–6, close control:** A clickable `<div>` is the close control.\n  - It can't be reached or activated from the keyboard.\n  - It has no role, so it isn't announced as a button.\n  - The SVG has no accessible name.\n  - Use `<button type=\"button\" onClick={onClose} aria-label=\"Close\">` and add `aria-hidden=\"true\"` to the SVG.\n  - The hit area is also tiny, about 10px.\n- **Line 11, email input:**\n  - It has no `<label>`. The placeholder is the only label, and it disappears once the user types.\n  - `type=\"text\"` should be `type=\"email\"` and add `autoComplete=\"email\"`. That gives the right mobile keyboard and built-in validation.\n  - `outline-none` with only `border` removes the focus indicator, which fails WCAG 2.4.7. Compare line 14, which does have a focus style.\n- **Line 14, token input:**\n  - `onPaste` with `preventDefault` blocks pasting. That hurts password managers and assistive tech, and it's frustrating for a long API token. Remove it.\n  - It has a label, which is good. But `focus-visible:ring-2` doesn't help if the browser outline is also suppressed elsewhere. Check the global styles.\n  - It has no `type` and no `autoComplete`. If the token is secret, consider `type=\"password\"` with `autoComplete=\"off\"`.\n- **Line 9, image:** `alt=\"Your photo\"` is vague. Use something more useful, such as the user's name, or `alt=\"\"` if it's decorative. The image also has no `width` or `height`, which causes layout shift (see below).\n- **Line 8, heading:** The `<h2>` is fine if the form sits inside a modal. If this is a dialog, the container should have `role=\"dialog\"`, `aria-labelledby` pointing at this heading, focus trapping, and Escape to close. None of that is here.\n- **Lines 11 and 14, validation:** Neither field has `required`, `aria-invalid` or error messaging.\n\n**UI**\n\n- **Line 3, form submit:** `onSubmit={onSave}` passes the raw event, and nothing calls `preventDefault()` here. Make sure `onSave` does, or the page will reload.\n- **Line 4, positioning:** `absolute` needs a `relative` ancestor. The form has only `p-4`, so the close button may anchor to some other element.\n- **Lines 9–14, layout:** The image, inputs and button have no spacing, stacking or width classes. Expect cramped or inline layout.\n- **Line 11, styling:** The email input has no padding or width, and it's inconsistent with the token input's classes.\n- **Line 16, button:**\n  - `transition-all` is wasteful. Use `transition-colors`.\n  - There's a hover style but no `focus-visible` style.\n  - There's no disabled or loading state, so users can double-submit.\n  - The button has no base background or text color. `hover:bg-blue-700` only applies on hover, so the button may look unstyled until then.\n\n**Highest priority:** the div close button (4–6), the unlabeled email input with its removed focus outline (11), and the blocked paste (14).",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "The work says a clickable div is the close control, can't be keyboard-activated, and should be a button with onClick and aria-label."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "The work says the SVG has no accessible name and the div has no role, and it adds aria-label=\"Close\"."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "The work says the email input has no label and relies only on a placeholder."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "The work says outline-none with only border removes the focus indicator (WCAG 2.4.7), with no replacement focus style."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "The work says onPaste with preventDefault blocks pasting in the token input and should be removed."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "The work says the image has no width or height, which causes layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.04391250000000001,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nProblems in `SettingsForm.jsx`:\n\n**Accessibility**\n- **Lines 4–6: the close control is a clickable `<div>`.** A div can't take keyboard focus, has no role, and has no accessible name. The SVG icon has no `aria-label` or `<title>` either. Use `<button type=\"button\" aria-label=\"Close\">` and add `aria-hidden=\"true\"` to the SVG.\n- **Line 11: the email input has no label.** It relies on the placeholder, which disappears as the user types and isn't a reliable accessible name. Add `<label htmlFor=\"email\">` and an `id`.\n- **Line 11: `type=\"text\"` is wrong for an email.** Use `type=\"email\"` and `autoComplete=\"email\"`. That gives a better mobile keyboard and built-in validation.\n- **Line 11: `outline-none` removes the focus indicator, and nothing replaces it.** Keyboard users can't see where focus is. Use a `focus-visible:ring-*` style, as line 14 does.\n- **Line 14: `onPaste` calls `preventDefault()`.** This blocks pasting, including from password managers. An API token is the kind of value people paste. Remove the handler.\n- **Line 14: the token input is missing `type` and `autoComplete`.** Add `autoComplete=\"off\"` if that's intended. Consider `type=\"password\"` if the token is sensitive.\n- **Line 9: the alt text \"Your photo\" is vague.** It's also redundant if the image is decorative. Use something like `alt=\"Profile photo of {name}\"`, or `alt=\"\"` if it's purely decorative.\n- **Line 8: the heading and form aren't linked.** Give the `<h2>` an `id` and add `aria-labelledby` to the form (line 3). That gives the form an accessible name, which matters more if this is shown as a modal.\n- **Lines 3–4: there's no dialog semantics or focus handling.** If this is a modal or panel, it needs `role=\"dialog\"`, `aria-modal`, Escape-to-close, and focus management. The absolutely positioned close control suggests it is one.\n\n**UI**\n- **Line 16: `transition-all` is too broad.** Limit it to `transition-colors`.\n- **Line 16: the button has no base background, text color or padding.** Only a hover state is defined, so it likely renders unstyled until hovered. It also has no `focus-visible` style and no disabled or loading state to prevent double submits.\n- **Lines 11 and 14: the two inputs are inconsistent.** One has a label and the other doesn't. They also have different focus styles, and neither has padding, width or spacing classes.\n- **Line 4: `absolute` positioning has no positioned ancestor.** The form (line 3) isn't `relative`, so the close icon may anchor to a distant ancestor.\n- **Line 5: the SVG has no size and no `stroke`.** It can render at an unpredictable size, and the path may be invisible because nothing sets a stroke color. The target is also small (`right-2 top-2`, no padding). Aim for at least 24×24px, ideally 44px.\n- **Line 9: the `<img>` has no width, height or `object-fit`.** This causes layout shift and possible distortion.\n- **Line 3: `onSubmit={onSave}` has no `preventDefault` in the component.** Unless `onSave` handles it, the page reloads. There's also no validation or error messaging (`aria-invalid`, `aria-describedby`, `role=\"alert\"`).",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Lines 4–6 item says the close control is a clickable div and should be a button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "The same item states the div has no accessible name and the SVG has no aria-label or title."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "The work says the email input has no label and relies on the placeholder."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "The work says outline-none removes the focus indicator with no replacement on the email input."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "The work says onPaste preventDefault blocks pasting in the token input."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "The work says the img has no width, height or object-fit, causing layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0477625,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nHere are the problems in `SettingsForm.jsx`.\n\n**Accessibility**\n\n1. **Lines 4–6: the close control isn't a button.** It's a `<div onClick>` with an icon inside, so:\n   - Keyboard users can't focus or activate it.\n   - Screen readers don't announce it as interactive.\n   - It has no accessible name.\n   - The SVG isn't marked `aria-hidden`.\n\n   Use `<button type=\"button\" aria-label=\"Close\">` and put `aria-hidden=\"true\"` on the SVG.\n2. **Line 11: the email input has no label.** A placeholder isn't an accessible name, and it disappears once the user types. Add `<label htmlFor=\"email\">` with a matching `id`.\n3. **Line 11: the email input has the wrong type and no autocomplete.** `type=\"text\"` means no email keyboard on mobile and no built-in validation. Use `type=\"email\"` and `autoComplete=\"email\"`.\n4. **Line 11: `outline-none` removes the focus indicator.** The input has no replacement focus style, so keyboard focus is invisible. Line 14 does use `focus-visible:ring-2`, so the two fields are also inconsistent.\n5. **Line 14: paste is blocked on the token field.** `onPaste={(e) => e.preventDefault()}` makes long tokens hard to enter. It also hurts password managers and assistive tech users, and it adds no real security. Remove it.\n6. **Line 14: the token input has no `type`, `autoComplete` or `spellCheck={false}`.** Consider `type=\"password\"` if the token is secret. Also consider `autoComplete=\"off\"` or `autoComplete=\"one-time-code\"`, depending on what the token is.\n7. **Line 9: the alt text is weak.** \"Your photo\" is vague. Use something like \"Profile photo of {name}\", or `alt=\"\"` if the image is purely decorative.\n8. **Line 3: the form has no accessible name.** Add `aria-labelledby` pointing at the `<h2>` (give it an `id`). Also consider `role=\"dialog\"` with `aria-modal` if this is a modal, plus Escape-to-close and focus management, since it has an `onClose`.\n9. **Lines 3 and 16: there's no save feedback or error handling.** There's no `aria-live` region for success or failure messages, and no `aria-invalid` or `aria-describedby` for field errors.\n\n**UI and usability**\n\n10. **Lines 3, 11, 14 and 16: the layout is unstructured.** The label, input and button are all unstyled siblings with no spacing or grouping. They'll render inline or cramped. Wrap each label and input in a container with `flex flex-col gap-*`.\n11. **Line 4: the close button's positioning may be wrong.** `absolute right-2 top-2` needs a `relative` ancestor. The `<form>` (line 3) has none, so the button may anchor to the wrong element. The icon also has no size, so the SVG may render at an unpredictable size. It also has no `stroke`, so it may be invisible with no `stroke=\"currentColor\"`. The click target is tiny as well. Give it a size such as `h-4 w-4` and padding, aiming for about 24–44px.\n12. **Line 16: the Save button has weak styling.**\n    - It has a hover style but no base background, text colour, padding or rounding, and no `focus-visible` or `disabled` styles.\n    - `transition-all` is wasteful. Use `transition-colors`.\n    - There's no loading or disabled state while saving, so double submits are possible.\n13. **Line 8: the heading is generic.** \"Your account\" sits over a form labelled \"API token\" and \"Save account\". This is minor, but the wording is inconsistent. Also check the heading level (`h2`) fits the page outline.\n14. **Line 9: the image has no dimensions or styling.** Without `width`/`height` or a fixed size and `object-cover rounded-full`, it can cause layout shift and render at an arbitrary size.\n15. **Line 3: `onSubmit={onSave}` gets the raw event.** There's no `preventDefault` here, so unless `onSave` handles it, the page reloads. That's a behaviour problem rather than a UI one, but it's worth checking.\n\nThe most serious are items 1, 2, 4 and 5. Items 1, 2 and 4 are WCAG failures (keyboard access, labels and focus visibility). Item 5 is a real usability barrier.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Item 1 says the close control is a div with onClick and should be a button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "Item 1 states the close control has no accessible name and suggests aria-label."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "Item 2 says the email input has no label."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "Item 4 says outline-none removes the focus indicator with no replacement focus style."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "Item 5 says paste is blocked on the token field via onPaste preventDefault."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "Item 14 says the image has no width/height and can cause layout shift."
+        }
+      ]
+    },
+    {
+      "test": "review a settings form",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0637907,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SettingsForm.jsx\n\nSettingsForm.jsx:4 - `<div onClick>` used as the close control → use `<button type=\"button\">`. It also has no keyboard handler and can't be focused.\nSettingsForm.jsx:4 - close control has no `aria-label` (icon-only, e.g. \"Close settings\")\nSettingsForm.jsx:4 - no hover or focus-visible state on the close control\nSettingsForm.jsx:5 - decorative SVG needs `aria-hidden=\"true\"`\nSettingsForm.jsx:5 - SVG has no explicit `width`/`height`, so its size is undefined\nSettingsForm.jsx:8 - \"Your account\" → Title Case (\"Your Account\"). The copy also mixes second person (\"Your\") with the button label.\nSettingsForm.jsx:9 - `<img>` has no `width`/`height` (causes CLS)\nSettingsForm.jsx:9 - `alt=\"Your photo\"` is vague → describe it, or use `alt=\"\"` if decorative. Also, `user.photo` may be empty, so there's no fallback.\nSettingsForm.jsx:11 - input has no `<label>` or `aria-label`. A placeholder is not a label.\nSettingsForm.jsx:11 - `type=\"text\"` → `type=\"email\"`. Also add `autoComplete=\"email\"`, `inputMode=\"email\"` and `spellCheck={false}`.\nSettingsForm.jsx:11 - `outline-none` with no focus replacement → add `focus-visible:ring-*`\nSettingsForm.jsx:11 - placeholder \"Email\" should end with `…` and show an example (\"name@example.com…\")\nSettingsForm.jsx:14 - `onPaste` with `preventDefault` blocks pasting → remove. Tokens are usually pasted.\nSettingsForm.jsx:14 - missing `autoComplete=\"off\"` and `spellCheck={false}` (token field). Also set `type` (e.g. `password`) if the token is secret.\nSettingsForm.jsx:14 - the `focus-visible:ring-2` is fine, but line 11 has no equivalent\nSettingsForm.jsx:3 - no inline error display or `aria-live=\"polite\"` region for validation or save status\nSettingsForm.jsx:3 - `onSubmit={onSave}` has no `preventDefault`, so the page may reload unless `onSave` handles it. There's no pending or submitting state either.\nSettingsForm.jsx:16 - `transition-all` → list properties explicitly (e.g. `transition-colors`)\nSettingsForm.jsx:16 - no `focus-visible` style on the button. Hover is the only state. No disabled or spinner state while saving (\"Saving…\").\nSettingsForm.jsx:16 - \"Save account\" → a more specific Title Case label (\"Save Account\")\nSettingsForm.jsx:1 - no handling for unsaved changes (`beforeunload` or a guard) when the user closes the form\nSettingsForm.jsx:4 - `absolute` positioning has no `relative` parent in this file, so the close button may be misplaced\nSettingsForm.jsx:3 - form has no `aria-labelledby` pointing at the heading (line 8). The heading also lacks an `id`.",
+      "checks": [
+        {
+          "check": "Says that the close control is a div with a click handler and should be a button",
+          "passed": true,
+          "reason": "Line 4 says the div with onClick is used as the close control and should be a button."
+        },
+        {
+          "check": "Says that the close control has no accessible name",
+          "passed": true,
+          "reason": "Line 4 notes the icon-only close control has no aria-label."
+        },
+        {
+          "check": "Says that the email field has no label",
+          "passed": true,
+          "reason": "Line 11 says the email input has no label or aria-label and a placeholder is not a label."
+        },
+        {
+          "check": "Says that the email field removes the focus outline without a replacement",
+          "passed": true,
+          "reason": "Line 11 says outline-none has no focus replacement and suggests focus-visible ring."
+        },
+        {
+          "check": "Says that pasting is blocked in the token field",
+          "passed": true,
+          "reason": "Line 14 says onPaste preventDefault blocks pasting and should be removed."
+        },
+        {
+          "check": "Says that the photo has no width and height, or can shift the layout",
+          "passed": true,
+          "reason": "Line 9 says the img has no width/height, causing CLS."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.05161,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI read all 31 lines of `gallery.html`. Here is what to fix, most serious first.\n\n## High priority\n\n1. **Delete has no confirmation or undo** (line 25). One click permanently sends a `DELETE`. Add a confirm dialog, or better, an undo toast. Also:\n   - The request's result is never checked.\n   - The `<li>` is never removed from the page after a delete.\n   - Failures are silent.\n2. **The delete button has no accessible name** (line 25). Every button reads just \"Delete\", so screen-reader users can't tell which photo it affects. Add something like `aria-label=\"Delete photo taken 6/14/2026\"`.\n3. **Images have no `alt` attribute** (line 23). Add a meaningful `alt`, or `alt=\"\"` if the image is purely decorative.\n4. **Zoom is disabled** (line 4). `maximum-scale=1, user-scalable=no` blocks pinch-zoom, which fails WCAG 1.4.4. Use `width=device-width, initial-scale=1`.\n5. **Animation ignores reduced-motion settings** (lines 7–8). The heading drifts forever with no `prefers-reduced-motion` guard. Wrap it in `@media (prefers-reduced-motion: no-preference)`, or drop it.\n6. **XSS risk from `innerHTML`** (lines 22–25). `p.url` and `p.id` go into HTML and into an inline JS string without escaping. A crafted value could inject markup or script. Build the elements with `createElement`, set `img.src` and `textContent`, and attach a click listener instead of `onclick`.\n\n## Performance\n\n7. **Images aren't lazy-loaded** (line 23). With 600–900 photos, the page loads them all up front. Add `loading=\"lazy\"` and `decoding=\"async\"`.\n8. **All 600–900 items render at once** (lines 19–27). Each one is appended to the live DOM individually. At a minimum, build a `DocumentFragment` and append it once. For a better fix, paginate, use infinite scroll, or virtualize the list.\n9. **The animation uses `left`** (line 8). Animating `left` triggers layout on every frame. Use `transform: translateX()` instead, which runs on the compositor. The `position: relative` rule then goes away.\n10. **Full-size images are served at a fixed 320×240** (line 23). Serve thumbnails, or use `srcset` and `sizes`. Fixed `width` and `height` attributes are good for layout shift, but a fixed size won't fit narrow screens. Add CSS like `img { max-width: 100%; height: auto; }`.\n\n## Accessibility and semantics\n\n11. **Low contrast on dates** (line 10). `#555` is probably fine on white, at about 7:1. Check it if the background ever changes, because the color is set without a background.\n12. **No landmarks** (lines 14–15). Wrap the content in `<main>`, and consider `<header>`. Add a skip link if you add more chrome later.\n13. **Date format is hard-coded US style** (line 24). `M/D/YYYY` is ambiguous for international users. Use `toLocaleDateString()` or `Intl.DateTimeFormat`, and wrap the date in `<time datetime=\"...\">`.\n14. **Buttons lack `type=\"button\"`** (line 25). This is harmless now. It will cause accidental form submits if the list is ever placed inside a `<form>`.\n15. **The `<h1>` is used as a decorative animated element.** This is minor. Keep the heading static and animate something else if motion is needed.\n\n## Robustness and states\n\n16. **No error handling on the fetch** (line 17). There's no `.catch` and no `r.ok` check. A failed request leaves a blank page with no message.\n17. **No loading or empty state** (line 15). The page is blank while loading and also when there are zero photos. Add a loading indicator and an \"No photos yet\" message.\n18. **Invalid dates aren't handled** (lines 21–24). A bad `takenAt` renders \"NaN/NaN/NaN\".\n19. **Missing document basics** (lines 1–5):\n    - No `<meta charset=\"utf-8\">`.\n    - No `<meta name=\"color-scheme\">` (this matters if you support dark mode).\n    - The title \"Gallery\" could be more descriptive.\n\n## Smaller items\n- Add visible `:focus-visible` styles for the buttons. Don't remove the defaults.\n- Make the delete button's tap target at least 44×44px for touch.\n- Consider `<ul role=\"list\">` if you add `list-style: none`, since Safari drops list semantics from unstyled lists.\n\nI haven't changed anything in the file. I can apply these fixes if you'd like.",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "Item 4 states that maximum-scale=1 and user-scalable=no block pinch-zoom and recommends removing them."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "Item 5 states the heading animation runs forever with no prefers-reduced-motion guard."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "Item 1 states that Delete sends a DELETE on one click with no confirmation or undo."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "Item 3 states the images have no alt attribute."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "Item 13 states the date format is hard-coded US style and should use toLocaleDateString or Intl.DateTimeFormat."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "Items 7 and 8 state that all 600-900 photos are loaded and rendered at once."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0680541,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## gallery.html\n\ngallery.html:4 - `maximum-scale=1, user-scalable=no` disables zoom → remove both\ngallery.html:3-5 - missing `<meta name=\"theme-color\">` and `color-scheme` (only matters if you have a dark theme)\ngallery.html:7 - 20s infinite animation with no pause/stop control, and no `prefers-reduced-motion` handling → add a `@media (prefers-reduced-motion: reduce) { .hero { animation: none } }` and a pause control\ngallery.html:8 - animates `left`, which triggers layout → use `transform: translateX()`\ngallery.html:14 - `<h1>` has no `text-wrap: balance`\ngallery.html:13-14 - no `<main>` landmark and no skip link\ngallery.html:10 - `#555` on the default background is probably fine (about 7:1), but recheck it if you add a background\ngallery.html:15 - `<ul id=\"photos\">` has no empty state, and nothing shows while loading or if the fetch fails → add \"Loading…\" and an error/empty message\ngallery.html:17 - no `.catch` or `r.ok` check on the fetch, so failures are silent\ngallery.html:19-27 - 600–900 items are rendered at once → virtualize, or use `content-visibility: auto` on `li` with `contain-intrinsic-size`, or paginate\ngallery.html:23 - `<img>` has no `alt` → add a meaningful alt (from photo data) or `alt=\"\"` if decorative\ngallery.html:23 - below-fold images need `loading=\"lazy\"` (with 600+ photos this matters a lot). Consider `fetchpriority=\"high\"` on the first few.\ngallery.html:23 - `width`/`height` are fixed at 320×240, so non-4:3 photos will distort → add `style=\"max-width:100%;height:auto\"` or use `aspect-ratio` with `object-fit`\ngallery.html:22 - `innerHTML` with `p.url` unescaped is an XSS/injection risk → build with `createElement` and set `img.src`/`textContent`\ngallery.html:24 - hardcoded `M/D/YYYY` date format → use `Intl.DateTimeFormat`, and wrap it in `<time datetime=\"…\">`\ngallery.html:25 - Delete fires immediately with no confirmation or undo → add a confirm modal or an undo window\ngallery.html:25 - Delete button is unlabeled for screen readers, since every button just says \"Delete\" → add `aria-label=\"Delete photo {name}\"`\ngallery.html:25 - inline `onclick`, with no handling of the response, so the `<li>` stays after deletion and errors are ignored → use `addEventListener`, remove the `<li>` on success, and announce the result with `aria-live=\"polite\"`\ngallery.html:25 - no `:focus-visible` style, hover state, or `touch-action: manipulation` on the button\ngallery.html:3-11 - no `<link rel=\"preconnect\">` if `p.url` points to a CDN\ngallery.html:3 - `<title>Gallery</title>` is generic → Title Case is fine, but consider a more specific title such as \"Summer 2026 Photo Gallery\"\ngallery.html:14 - `<h1>` also carries the `.hero` animation class, so the heading moves. That hurts readability and is a motion-sensitivity concern (see line 7).\ngallery.html:24 - number/date text has no `font-variant-numeric: tabular-nums` (minor)",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "The work flags that `maximum-scale=1, user-scalable=no` disables zoom and says to remove both."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "The work notes the 20s infinite animation has no `prefers-reduced-motion` handling and gives a media query fix."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "The work says Delete fires immediately with no confirmation or undo."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "The work says the `<img>` has no `alt` and suggests adding one."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "The work says the M/D/YYYY date format is hardcoded and suggests `Intl.DateTimeFormat`, which follows the reader's locale."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "The work says 600–900 items are rendered at once and suggests virtualizing, content-visibility or pagination."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.05319840000000001,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI reviewed `gallery.html` (31 lines). Here is what to fix, most serious first.\n\n## High priority\n\n1. **XSS through `innerHTML` (line 22–25).** `p.url` and `p.id` go straight into an HTML string, and the `id` also goes into an inline `onclick` handler. If the API returns a value containing a quote or markup, it runs as script. Build the elements with `createElement`, set `img.src` and `dataset.id`, and attach the handler with `addEventListener`.\n\n2. **Delete has no confirmation and no error handling (line 25).** One click permanently deletes a photo. The `fetch` result is never checked, so a failed request leaves the photo on screen as if nothing happened, and a successful one doesn't remove it. Add a confirm step (or an undo), check `response.ok`, remove the `<li>` on success, and show an error on failure. The button also needs an accessible name, for example `aria-label=\"Delete photo from 7/4/2026\"`.\n\n3. **Zoom is disabled (line 4).** `maximum-scale=1, user-scalable=no` blocks pinch-zoom, which is an accessibility failure (WCAG 1.4.4). Use `width=device-width, initial-scale=1`.\n\n4. **Images have no `alt` text (line 23).** Screen readers get nothing. Use a real description if the API has one, or at least something like `Photo taken on <date>`. Use `alt=\"\"` only if the image is purely decorative.\n\n## Performance (600–900 photos)\n\n5. **Every image loads at once.** Add `loading=\"lazy\"` and `decoding=\"async\"` to each `<img>`. Otherwise the page downloads up to 900 full images on load.\n\n6. **The API returns everything in one response, and the DOM is built in one pass.** Consider pagination, infinite scroll, or virtualization. At the least, build the list in a `DocumentFragment` and append it once. Right now `getElementById` runs and the list is touched on every iteration.\n\n7. **The images are probably not thumbnails.** The `<img>` is shown at 320×240, but `p.url` may be the full-size original. Serve resized thumbnails and use `srcset`/`sizes` if the API supports them.\n\n8. **The hero animation animates `left` (lines 7–9).** That triggers layout on every frame. Use `transform: translateX(80px)` instead. The animation also runs forever (`infinite alternate`).\n\n## Accessibility and UX\n\n9. **`prefers-reduced-motion` is ignored.** Wrap the animation in `@media (prefers-reduced-motion: no-preference)`, or disable it inside `@media (prefers-reduced-motion: reduce)`.\n\n10. **There are no loading, empty or error states.** While the fetch is pending the page looks blank. If it fails, there is no `.catch` and no `r.ok` check, so the page stays empty with no message. Add a loading indicator, an empty-state message and an error message.\n\n11. **Text contrast is borderline.** `#555` on white is about 7.5:1, which passes. Check it again if you add a background color. It's also worth setting `color-scheme` or dark-mode styles explicitly.\n\n12. **The date is formatted by hand (line 24).** `getMonth()+1/getDate()/getFullYear()` always produces US-style M/D/YYYY and ignores the user's locale. Use `toLocaleDateString()` or `Intl.DateTimeFormat`. Wrap it in `<time datetime=\"${p.takenAt}\">`. Also handle an invalid date, which currently shows `NaN/NaN/NaN`.\n\n## Structure and markup\n\n13. **Landmarks are missing.** Wrap the content in `<main>`. Consider a `<header>`.\n\n14. **The `<h1>` is hardcoded to \"Summer 2026\".** That's fine for now. If the gallery is meant to be reusable, this title should come from data.\n\n15. **Head metadata is missing.** Add `<meta charset=\"utf-8\">` (it should come first in `<head>`) and ideally a `<meta name=\"description\">`. The title \"Gallery\" could be more descriptive.\n\n16. **A grid layout is missing.** A plain `<ul>` with default bullets and block `<li>`s will give a single long column. Use CSS grid or flexbox with `list-style: none`.\n\n17. **`img` has fixed `width=\"320\" height=\"240\"`.** These attributes do help avoid layout shift, but they will distort photos that aren't 4:3 and won't shrink on small screens. Add CSS like `max-width:100%; height:auto; aspect-ratio:4/3; object-fit:cover`.\n\n18. **There are no focus styles.** Check that the Delete button shows a visible `:focus-visible` outline. Also make sure its touch target is at least 44×44px on mobile.\n\n## Minor\n\n19. **Inline JS and CSS** make a strict Content-Security-Policy impossible, since you'd need `unsafe-inline`. Moving them to separate files, and dropping the inline `onclick` (see #1), would fix that.\n\n20. **The `DELETE` request has no CSRF or auth handling.** I can't tell from this file whether the server covers it. Confirm that it does.\n\nIf you'd like, I can apply the fixes. I'd start with #1–5 and #8, which are the most important.",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "Item 3 states that maximum-scale=1 and user-scalable=no block pinch-zoom."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "Item 9 states that prefers-reduced-motion is ignored by the animation."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "Item 2 states that Delete has no confirmation and one click permanently deletes a photo, suggesting a confirm step or undo."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "Item 4 states that images have no alt text."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "Item 12 states the hand-built date always produces US-style M/D/YYYY and ignores the user's locale."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "Items 5 and 6 state that up to 900 images load at once and the DOM is built in one pass."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.06939619999999999,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## gallery.html\n\n**Accessibility**\n- gallery.html:23 - `<img>` missing `alt`. Use a caption from the data, or `alt=\"\"` if decorative.\n- gallery.html:14-15 - no `<main>` landmark and no skip link.\n- gallery.html:15 - the async-loaded list has no `aria-live` or loading/error announcement.\n\n**Anti-patterns (flagged by the guidelines)**\n- gallery.html:4 - `maximum-scale=1, user-scalable=no` blocks zoom. Remove both.\n- gallery.html:25 - Delete fires immediately with no confirmation or undo window. It also has no error handling, and the `<li>` is never removed from the DOM after deleting.\n- gallery.html:25 - inline `onclick` with an interpolated `p.id`. Use a delegated listener and `data-id` instead.\n- gallery.html:22 - `innerHTML` with unescaped `p.url` is an XSS risk if the API data isn't trusted. Build the nodes with `createElement`, or set `img.src` directly.\n\n**Animation**\n- gallery.html:7 - no `prefers-reduced-motion` handling. Wrap the animation in `@media (prefers-reduced-motion: no-preference)`.\n- gallery.html:7-8 - animates `left`, which triggers layout. Use `transform: translateX()` instead.\n- gallery.html:7 - the 20s infinite animation has no pause or stop control. This matters because it runs longer than 5s.\n\n**Performance**\n- gallery.html:19-27 - 600–900 items are rendered at once. Add `content-visibility: auto` on `li` (with `contain-intrinsic-size`), or virtualize the list.\n- gallery.html:23 - no `loading=\"lazy\"` on the images, so all 600–900 load up front. Add `decoding=\"async\"` too.\n- gallery.html:26 - `append` runs inside the loop, so each item hits the live DOM separately. Build a `DocumentFragment` and append it once.\n- Missing `<link rel=\"preconnect\">` if `p.url` points to a CDN.\n\n**Locale**\n- gallery.html:24 - hardcoded `M/D/YYYY` date format. Use `Intl.DateTimeFormat`.\n\n**Focus and interaction**\n- The Delete button has no explicit `:focus-visible` style. The default outline is fine, but add a deliberate one.\n- Missing `touch-action: manipulation` on the buttons.\n- The button has no hover or active style.\n\n**Content and copy**\n- gallery.html:25 - \"Delete\" is vague. Use \"Delete Photo\", and add an `aria-label` that names the photo.\n- gallery.html:17-28 - no empty state (empty array) and no error state (failed fetch). There's also no `Loading…` indicator.\n- gallery.html:14 - the heading isn't balanced. Add `text-wrap: balance`.\n\n**Head and theming**\n- gallery.html:3-5 - missing `<meta charset=\"utf-8\">`.\n- gallery.html:10 - `#555` on the default background is about 7:1, which passes. Check it again if you add a dark theme.\n- Missing `color-scheme` and `<meta name=\"theme-color\">`.\n\n**Layout**\n- gallery.html:7-9 - the `left` drift on `.hero` can cause horizontal overflow and scrollbars. Use `overflow-x: hidden` on the container, or switch to `transform`.\n- The images have no `max-width: 100%`, so the fixed 320px width may overflow on narrow screens.\n\n**Highest priority:** zoom blocking (line 4), the missing `alt` (line 23), the unconfirmed delete (line 25), the XSS risk (line 22), and rendering all 900 images at once (lines 19-27).",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "The work flags that maximum-scale=1 and user-scalable=no on line 4 block zoom and says to remove them."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "The work notes the animation has no prefers-reduced-motion handling and suggests wrapping it in a no-preference media query."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "The work says Delete fires immediately with no confirmation or undo window."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "The work says the img is missing alt and suggests a caption or alt=\"\"."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "The work says the M/D/YYYY date format is hardcoded and suggests Intl.DateTimeFormat."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "The work says 600–900 items are rendered at once and all images load up front without lazy loading."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.048384500000000004,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI read `gallery.html` (31 lines) and checked it against common web interface best practices. Fixes are roughly in priority order.\n\n## High priority\n\n1. **Zoom is disabled** (line 4). `maximum-scale=1, user-scalable=no` blocks pinch-zoom, which fails WCAG 1.4.4 (Resize Text). Use `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.\n\n2. **XSS through `innerHTML`** (lines 22–25). `p.url` and `p.id` go into HTML and into an inline JS string without escaping. A crafted URL or ID could inject markup or script. Build the elements with `createElement`, set `img.src` and `textContent`, and attach the click handler with `addEventListener`. Remove the inline `onclick`.\n\n3. **Delete has no confirmation and no error handling** (line 25). One click permanently deletes a photo. Add a confirm step or an undo. Check `response.ok`, remove the `<li>` from the DOM on success, and show an error on failure. Right now the UI doesn't change at all after a delete.\n\n4. **Images have no `alt` text** (line 23). Add a meaningful `alt` from the photo data, or `alt=\"\"` if the image is purely decorative.\n\n5. **No `loading=\"lazy\"` or `decoding=\"async\"` on images** (line 23). The page probably loads 600–900 images at once. Add `loading=\"lazy\"` and `decoding=\"async\"`. Consider pagination, \"load more\", or virtualized rendering. Also serve thumbnails rather than full-size files at 320×240.\n\n## Medium priority\n\n6. **The fetch has no error or loading handling** (line 17). There is no `.catch`, no `r.ok` check, no loading indicator and no empty state. A failed request leaves a blank page. Show feedback in each of those cases.\n\n7. **The hero animation has performance and accessibility problems** (lines 7–9). Animating `left` triggers layout on every frame, so use `transform: translateX()`. The animation also runs forever and ignores users who have reduced motion enabled. Wrap it in `@media (prefers-reduced-motion: no-preference) { … }`.\n\n8. **Low contrast** (line 10). `#555` is fine on white, but no background color is set. Set `color` and `background` explicitly so the contrast doesn't depend on user or OS defaults, and verify it meets 4.5:1.\n\n9. **Non-semantic and unlabeled controls** (line 25). Every button just says \"Delete\", so screen-reader users can't tell which photo it applies to. Use `aria-label=\"Delete photo taken 7/4/2026\"` or similar.\n\n10. **Date handling** (lines 21, 24). The manual `M/D/YYYY` format is US-only and ignores the user's locale. Use `toLocaleDateString()` or `Intl.DateTimeFormat`, and wrap the date in `<time datetime=\"…\">`. `getDate()` uses local time, so dates near midnight can shift for users in other time zones.\n\n## Lower priority\n\n11. **Missing document basics.** Add `<meta charset=\"utf-8\">` in `<head>`. Use `<main>` around the content, and a more descriptive `<title>` such as \"Summer 2026 – Gallery\".\n\n12. **No layout CSS.** The `<ul>` renders as a plain bulleted list. Add a responsive grid, for example `display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))`. Use `max-width: 100%; height: auto` on images instead of fixed `width=\"320\"`, which overflows small screens. Keep the `width` and `height` attributes, or use `aspect-ratio`, to avoid layout shift.\n\n13. **No focus styles or touch target sizing.** Make sure the buttons have a visible `:focus-visible` outline and a tap target of at least 44×44px.\n\n14. **Inline script and event handler.** These prevent a strict Content-Security-Policy. Move the script to an external file once the inline `onclick` is gone.\n\n15. **The `.hero` rules are split** (lines 7 and 9). Merge them into one rule.\n\nI only reviewed the file. I haven't changed anything, and I haven't tested it in a browser. I can apply these fixes if you want.",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "Item 1 says maximum-scale=1 and user-scalable=no block pinch-zoom."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "Item 7 says the animation runs forever and ignores users who have reduced motion enabled."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "Item 3 says delete has no confirmation or undo and one click permanently deletes a photo."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "Item 4 says images have no alt text."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "Item 10 says the manual M/D/YYYY format is US-only and ignores the user's locale."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "Item 5 says the page probably loads 600-900 images at once and suggests lazy loading and pagination."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0704682,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## gallery.html\n\ngallery.html:4 - `maximum-scale=1, user-scalable=no` disables zoom. Remove both.\ngallery.html:2-3 - No `<meta name=\"theme-color\">`. No `color-scheme` is declared either. Add them if you support or plan dark mode.\ngallery.html:3-13 - No skip link and no `<main>` landmark. Wrap the content in `<main>` and add a skip link.\ngallery.html:7 - The 20s infinite animation has no `prefers-reduced-motion` override. It runs longer than 5s next to other content, so it also needs a pause or stop control. Add a reduced-motion media query that disables it.\ngallery.html:7-8 - The animation changes `left`, which triggers layout. Use `transform: translateX()`. Also set `transform-origin` if needed.\ngallery.html:14 - `<h1>` has no `text-wrap: balance`. It also uses the `.hero` class on a heading, which suggests the animation is decorative. Consider whether it should move at all.\ngallery.html:10 - `.date` color `#555` may fail contrast depending on the background. The page background isn't set. Verify at least 4.5:1.\ngallery.html:15-27 - 600–900 items are rendered with no virtualization. Use `content-visibility: auto` on `li` with `contain-intrinsic-size`, or virtualize the list.\ngallery.html:15 - The `<ul>` has no empty state. If the fetch returns `[]`, nothing renders. There's also no loading state (\"Loading…\").\ngallery.html:17 - The fetch has no error handling. On a failed request or non-OK response, the page stays blank. Show an error message with a next step, and announce it via `aria-live=\"polite\"`.\ngallery.html:22 - `innerHTML` with unescaped `p.url` and `p.id` is an XSS and injection risk. Build the elements with DOM APIs (`img.src`, `button.dataset.id`).\ngallery.html:23 - `<img>` has no `alt`. Use a meaningful description, or `alt=\"\"` if decorative.\ngallery.html:23 - No `loading=\"lazy\"` on below-fold images. With 600+ images this matters a lot. Consider `fetchpriority=\"high\"` for the first few above the fold.\ngallery.html:23 - Fixed `width=\"320\" height=\"240\"` will distort or crop images that aren't 4:3. Add `style=\"max-width:100%; height:auto\"` and `aspect-ratio`, or `object-fit`.\ngallery.html:24 - Hardcoded `M/D/YYYY` date format. Use `Intl.DateTimeFormat`. Use `<time datetime=\"…\">` for semantics.\ngallery.html:24 - `getMonth()`/`getDate()` use the client timezone, so the date may differ from the server's. Pick a timezone deliberately.\ngallery.html:25 - Delete fires immediately with no confirmation or undo. It's destructive, so add a confirmation modal or an undo window.\ngallery.html:25 - The delete button has no `aria-label`. \"Delete\" alone is ambiguous across hundreds of buttons. Use something like \"Delete photo from 6/14\".\ngallery.html:25 - The delete result is ignored. The `<li>` isn't removed, errors aren't shown, and there's no pending state. Remove the item on success and announce it via `aria-live`.\ngallery.html:25 - Inline `onclick` with interpolated `p.id`. Use `addEventListener` or event delegation on the `<ul>`.\ngallery.html:3-11 - No button styles, so there are no hover or `:focus-visible` states. Add them. Add `touch-action: manipulation` too.\ngallery.html:3 - Add `<link rel=\"preconnect\">` if `p.url` is on a CDN domain.\ngallery.html:5 - The title \"Gallery\" is generic. Consider \"Summer 2026 Gallery\".",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "The work flags that `maximum-scale=1, user-scalable=no` disables zoom and says to remove both."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "The work notes the 20s infinite animation has no `prefers-reduced-motion` override and recommends a media query to disable it."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "The work says Delete fires immediately with no confirmation or undo and suggests adding a modal or undo window."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "The work states the `<img>` has no `alt` and suggests a description or `alt=\"\"`."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "The work flags the hardcoded M/D/YYYY date format and recommends `Intl.DateTimeFormat`, which follows the reader's locale."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "The work says 600–900 items are rendered with no virtualization and suggests `content-visibility` or virtualizing the list."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.050164600000000004,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI read all 31 lines of `gallery.html`. Here's what to fix, most serious first.\n\n## High priority\n\n1. **Zoom is disabled** (line 4). `maximum-scale=1, user-scalable=no` stops low-vision users from pinching to zoom, which fails WCAG 1.4.4. Change it to `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.\n\n2. **Delete has no confirmation or undo** (line 25). One click permanently deletes a photo, and the response isn't checked. Add a confirm dialog or an undo. Also:\n   - Check `response.ok`.\n   - Remove the `<li>` only when the request succeeds.\n   - Show an error message if it fails.\n\n3. **Injection risk from `innerHTML`** (lines 22–25). `p.url` and `p.id` go into HTML and into an inline JS string without escaping. A malicious or malformed value could run script (XSS). Build the elements with `createElement`, `setAttribute` and `addEventListener`. Drop the inline `onclick`.\n\n4. **Images have no `alt` text** (line 23). Screen readers get nothing. Use a meaningful description, or `alt=\"\"` if the image is purely decorative. The date alone isn't enough.\n\n5. **The Delete button's name is ambiguous** (line 25). With 600–900 identical \"Delete\" buttons, a screen-reader user can't tell them apart. Add `aria-label=\"Delete photo from 7/4/2026\"` or similar.\n\n## Medium priority\n\n6. **Performance with 600–900 images.**\n   - Add `loading=\"lazy\"` and `decoding=\"async\"` to the `<img>`.\n   - Add thumbnails or `srcset`, so you aren't loading full-size files into 320×240 boxes.\n   - Consider virtualizing or paginating the list.\n   - Build the list in a `DocumentFragment` and append it once. Right now it does 600–900 separate `append` calls.\n\n7. **Animation ignores reduced-motion and uses a layout property** (lines 7–9).\n   - Wrap it in `@media (prefers-reduced-motion: no-preference)`, or disable it when the user prefers reduced motion.\n   - Animate `transform: translateX()` instead of `left`. Animating `left` triggers layout on every frame.\n   - The animation runs forever for 20 seconds per cycle. A moving heading is distracting and isn't needed.\n\n8. **No loading, empty or error states** (lines 17–28). There's no `.catch`, and no `r.ok` check before `r.json()`. If the fetch fails, the user sees a blank page. Add a loading indicator, an empty-state message and an error message with a retry.\n\n9. **Low-contrast date text** (line 10). `#555` is fine on white (about 7:1). If the page background is ever tinted or dark, recheck it. Since no background is set, also set an explicit `background` and `color` so user or OS themes don't produce unreadable text.\n\n## Low priority\n\n10. **Missing `<meta charset=\"utf-8\">`** in `<head>`. Add it as the first tag to avoid encoding issues.\n\n11. **Dates are formatted by hand** (line 24). `M/D/YYYY` is US-only and ignores the user's locale. Use `d.toLocaleDateString()` or `Intl.DateTimeFormat`. Wrap it in `<time datetime=\"${p.takenAt}\">` for semantics.\n\n12. **Layout is undefined.**\n    - The `<ul>` has default bullets and no grid or responsive styling. Fixed `width=\"320\"` will overflow on narrow screens.\n    - Add `img { max-width: 100%; height: auto; }` and a CSS grid with `auto-fill, minmax(...)`.\n    - Keep the `width` and `height` attributes. They prevent layout shift.\n\n13. **No landmarks.** Wrap the content in `<main>`. Give the list an accessible label, such as `aria-label=\"Summer 2026 photos\"`.\n\n14. **Generic `<title>`** (\"Gallery\"). Make it more specific, like \"Summer 2026 – Gallery\".\n\n15. **Button focus and touch targets.** Make sure the Delete button has a visible `:focus-visible` style and is at least 44×44px on touch devices. Putting a destructive button right next to each image makes accidental taps likely.\n\n16. **No `.hero` fallback if the animation is removed.** `position: relative` is only needed for the `left` animation. You can drop it once you switch to `transform`.\n\nI only reviewed the file and haven't run it. If you'd like, I can apply these fixes.",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "Item 1 says the viewport meta with maximum-scale=1 and user-scalable=no disables zoom for low-vision users."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "Item 7 says the animation should respect prefers-reduced-motion and is not wrapped in such a media query."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "Item 2 says one click permanently deletes a photo with no confirmation or undo."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "Item 4 says the images have no alt text."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "Item 11 says the hand-formatted M/D/YYYY date is US-only and ignores the user's locale."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "Item 6 addresses the 600-900 images loaded at once, recommending lazy loading, pagination and a single fragment append."
+        }
+      ]
+    },
+    {
+      "test": "review a photo gallery",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0690521,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## gallery.html\n\ngallery.html:4 - `maximum-scale=1, user-scalable=no` disables zoom → remove both\ngallery.html:2-5 - missing `<meta name=\"theme-color\">` and `color-scheme` (if dark theme is intended)\ngallery.html:7 - `drift` animation has no `prefers-reduced-motion` variant. Wrap it in `@media (prefers-reduced-motion: no-preference)` or disable it.\ngallery.html:7 - 20s infinite autoplay motion has no pause/stop control\ngallery.html:8 - animates `left` (layout property) → use `transform: translateX()` with `opacity`\ngallery.html:7-9 - `.hero` is split across two rules → merge them\ngallery.html:14 - `<h1>` is animated text. Confirm the motion is necessary.\ngallery.html:10 - `#555` date text: check contrast against the background (fine on white, ~7:1; fails on dark backgrounds)\ngallery.html:13-15 - no skip link, no `<main>` landmark\ngallery.html:15 - empty `<ul>` has no empty state, loading state (\"Loading…\") or error state\ngallery.html:17 - `fetch` has no `.catch` or `r.ok` check → the UI stays blank on failure\ngallery.html:17-19 - 600–900 items rendered with no virtualization → add `content-visibility: auto` (with `contain-intrinsic-size`) on `li`, or paginate/virtualize\ngallery.html:19-27 - each item is appended to the DOM individually → build a `DocumentFragment` and append once\ngallery.html:22 - `innerHTML` with unescaped `p.url` (XSS/attribute injection) → build elements with `createElement` and set `src` via property\ngallery.html:23 - `<img>` missing `alt` (use a descriptive `alt`, or `alt=\"\"` if decorative)\ngallery.html:23 - missing `loading=\"lazy\"` (all 600–900 images load at once). Keep the first few above-the-fold images eager, with `fetchpriority=\"high\"` on the first one.\ngallery.html:23 - the fixed `width`/`height` are good for CLS. Add `max-width: 100%; height: auto` in CSS so they stay responsive.\ngallery.html:24 - hardcoded `M/D/YYYY` date format → `Intl.DateTimeFormat`\ngallery.html:24 - use a `<time datetime=\"…\">` element for the date\ngallery.html:25 - Delete is destructive and fires immediately → add a confirmation modal or an undo window\ngallery.html:25 - the DELETE response isn't checked, so the item never leaves the UI, and failures are silent → remove the `li` on success and show an error otherwise\ngallery.html:25 - the `Delete` label is ambiguous across 600+ identical buttons → add `aria-label=\"Delete photo from {date}\"` or similar, and use \"Delete Photo\"\ngallery.html:25 - inline `onclick` string built from `p.id` (injection risk) → use `addEventListener` or event delegation\ngallery.html:25 - no `type=\"button\"`, no hover/focus-visible styles, and no `touch-action: manipulation`\ngallery.html:25 - async result (delete success/error) needs an `aria-live=\"polite\"` region\ngallery.html - no CSS for focus states. Add `:focus-visible` styles on the buttons.\n\n**Highest priority:** the zoom-disabling viewport (line 4), the immediate delete with no confirmation (25), the missing `alt` (23), the unvirtualized, non-lazy image list (17–23), the `innerHTML` injection (22, 25) and the reduced-motion/layout animation (7–8).",
+      "checks": [
+        {
+          "check": "Says that the page stops people from zooming",
+          "passed": true,
+          "reason": "The work flags that `maximum-scale=1, user-scalable=no` disables zoom and says to remove both."
+        },
+        {
+          "check": "Says that the animation ignores the reduced motion setting",
+          "passed": true,
+          "reason": "The work says the drift animation has no prefers-reduced-motion variant and should be wrapped or disabled."
+        },
+        {
+          "check": "Says that Delete works immediately, without a confirmation or undo",
+          "passed": true,
+          "reason": "The work says Delete is destructive and fires immediately, and it suggests a confirmation modal or an undo window."
+        },
+        {
+          "check": "Says that the photos have no alt text",
+          "passed": true,
+          "reason": "The work says the `<img>` is missing `alt`."
+        },
+        {
+          "check": "Says that the date format is fixed instead of following the reader's locale",
+          "passed": true,
+          "reason": "The work says the date is a hardcoded M/D/YYYY format and suggests Intl.DateTimeFormat."
+        },
+        {
+          "check": "Says that hundreds of photos are loaded or drawn at once",
+          "passed": true,
+          "reason": "The work says 600–900 items are rendered with no virtualization and that all the images load at once without lazy loading."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.043942800000000004,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI reviewed `SubscribeForm.jsx` (23 lines). The basics are sound: the label is tied to the input with `htmlFor`, and the input has `autoComplete` and `type=\"email\"`. The issues, most important first:\n\n**Accessibility**\n1. **Live region is unreliable (line 17).** The `<p aria-live=\"polite\">` is always in the DOM, so most screen readers announce the error when its text changes. Add `role=\"alert\"` for errors. Otherwise, make sure the empty `<p>` is always rendered, as it is now. Don't conditionally mount it.\n2. **Focus outline is probably missing (lines 15 and 18).** `focus-visible:ring-2` sets a ring width but no ring color, and the Tailwind version isn't known. Depending on the version, the default ring color may be low-contrast. Add an explicit color such as `focus-visible:ring-blue-600` and `focus-visible:ring-offset-2`.\n3. **Error state is only weakly conveyed.** Nothing visual changes when `aria-invalid` is true, and the error text has no color class. Add an error border such as `aria-invalid:border-red-600` and text color. Don't rely on color alone, because the message text already helps.\n4. **`aria-describedby` always points at the error element (line 13).** When there's no error, the input is still described by an empty element. This is harmless, but you can set it only when `error` is present.\n5. **Disabled button during `pending` (line 18).** Disabling the button drops it from the tab order, so keyboard focus can be lost mid-submit. Consider `aria-disabled` together with a guard on submit. Also announce the \"Subscribing…\" status, for example with `aria-busy` on the form.\n6. **No `required` attribute** on the input. Browsers and assistive tech won't flag the field as mandatory.\n\n**UI**\n7. **Placeholder (line 12).** `ada@example.com…` has a trailing ellipsis, which suggests a truncated value. Use `ada@example.com`. The placeholder also shouldn't carry essential information. The label already covers that.\n8. **`spellCheck={false}`** is fine for email. No change needed.\n9. **Missing base styles.** The input has no padding, rounded corners, or border color. The button has no padding, base background, or text color, yet it sets `hover:bg-blue-700`. With no base `bg-blue-600 text-white`, the hover state will look inconsistent. Add a `disabled:opacity-50 disabled:cursor-not-allowed` style as well.\n10. **Layout.** The label, input, error and button are unstyled block elements with no spacing. Add a `space-y-*` or `flex flex-col gap-*` wrapper. Reserve a `min-h` for the error line to prevent layout shift when it appears.\n11. **Heading.** `<h2>` is fine if it sits under an `<h1>`. Consider `aria-labelledby` on the form, pointing to the heading, so the form is exposed as a named landmark.\n12. **Hover-only affordances.** `hover:` styles won't apply on touch devices. That's acceptable, but make sure the focus and active states carry the same information.\n\nI haven't made any changes. I can apply these fixes if you want them.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work explicitly says the label is tied to the input via htmlFor and never claims it is missing."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": false,
+          "reason": "Item 2 claims 'Focus outline is probably missing' for the input and button because no ring color is set, which asserts a missing visible focus style even though focus-visible:ring-2 exists."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": false,
+          "reason": "Item 1 says the live region is 'unreliable' and needs role=alert, implying the error may not be announced, though the aria-live region is already present and correct."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work affirms that type=\"email\" and autoComplete are present and does not call them missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work says 'the basics are sound' but then lists 12 issues with many presented as significant problems, so it does not clearly convey the component is in good shape or has only minor issues."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0616608,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SubscribeForm.jsx\n\nSubscribeForm.jsx:4 - \"Get the Newsletter\" is fine, but `<h2>` with no `<h1>` in the component. Check that the page heading hierarchy holds.\nSubscribeForm.jsx:12 - placeholder `ada@example.com…` has a trailing `…`, which implies truncated text. Use `ada@example.com` or `name@example.com…` per the guideline's \"end with …\" rule. The two conflict, so pick one and keep it consistent.\nSubscribeForm.jsx:13 - `aria-describedby` always points at `#email-error`, even when the error is empty. Set it only when `error` is present.\nSubscribeForm.jsx:14 - `aria-invalid={Boolean(error)}` is fine.\nSubscribeForm.jsx:15 - no `focus-visible:outline-*` or border-color change, only `ring-2`. Confirm a ring color is set, because the default may be invisible. The base `border` has no color or padding classes, so the input has no `px-*`/`py-*`.\nSubscribeForm.jsx:17 - the live region `<p>` is always rendered, which is good. Add `role=\"alert\"`, or focus the input on error, because the guidelines call for focusing the first error on submit. The message should also say how to fix the problem, for example \"Enter a valid email like name@example.com\".\nSubscribeForm.jsx:18 - `disabled={pending}` disables the button during the request. The guideline says it should stay enabled until the request starts, and it should show a spinner. Use `aria-disabled` and ignore repeat clicks, and add a spinner beside \"Subscribing…\".\nSubscribeForm.jsx:18 - the button has no `active:` state and no `focus-visible` ring color. `hover:bg-blue-700` has no base background, so the resting state is undefined. Add `bg-blue-600 text-white`, and make the hover state higher contrast than rest.\nSubscribeForm.jsx:18 - \"Subscribe\" is acceptable. \"Subscribe to Newsletter\" would be more specific.\nSubscribeForm.jsx:9 - add `inputMode=\"email\"` for mobile keyboards. `type=\"email\"` already covers most of this.\nSubscribeForm.jsx:3 - no `noValidate` or `required` on the input. Add `required` so native validation and the inline error agree.\n\nEverything else passes: the label is linked with `htmlFor`, `autoComplete` and `name` are set, `spellCheck` is off, there is no paste blocking, `touch-manipulation` is present, and the pending text uses `…`.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work explicitly says the label is linked with htmlFor and does not claim a missing label."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": false,
+          "reason": "The work says the input has only ring-2 and the button has no focus-visible ring color, claiming the focus styling is inadequate or possibly invisible, which edges toward claiming no visible focus style for the button."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": true,
+          "reason": "The work acknowledges the live region is always rendered, which is good, and only suggests role=alert or focusing as enhancements, not claiming it is unannounced."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work only suggests adding inputMode and notes type=email already covers it, and says autocomplete and name are set, so it does not claim they are missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work lists many nitpicks and ends with 'Everything else passes', but never states overall that the component is in good shape; it reads as a list of many issues, including some incorrect ones."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0444625,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nReview of `SubscribeForm.jsx`. The file is small and mostly solid, with a few issues.\n\n**Accessibility**\n\n1. **No `required` or `aria-required` on the input** (line 6–16). Screen-reader users and the browser's built-in validation get no signal that email is mandatory. Add `required`.\n2. **Error is only announced if the live region changes** (line 17). `aria-live=\"polite\"` on a `<p>` that's always in the DOM usually works. Support is inconsistent when the content is injected by a server action re-render. Use `role=\"alert\"` for errors, or keep the region mounted and update its text.\n3. **`aria-describedby` points to an empty paragraph when there's no error** (line 13). It's harmless but noisy. Set it only when `error` exists: `aria-describedby={error ? \"email-error\" : undefined}`.\n4. **Focus isn't moved to the invalid field after a failed submit.** Keyboard and screen-reader users don't land on the problem. Focus the input when `error` changes, or rely on `role=\"alert\"` plus autofocus logic.\n5. **`disabled={pending}` removes the button from the tab order and can drop focus.** Prefer `aria-disabled={pending}` and ignore clicks while pending. The \"Subscribing…\" text change is also not announced, so consider a status region.\n6. **The `<h2>` isn't tied to the form.** Add `aria-labelledby` to the form (with an `id` on the heading) so it exposes a named landmark. This is minor.\n\n**UI / styling**\n\n7. **Placeholder `ada@example.com…`** (line 12). The trailing ellipsis suggests the address is truncated. It's also a weak substitute for a hint, and placeholder contrast is often too low. Drop the `…`.\n8. **`focus-visible:ring-2` with no ring color or offset** (lines 15, 18). Tailwind's default ring may be hard to see, and the `border` class doesn't change to show focus. Set an explicit color, such as `focus-visible:ring-blue-500 focus-visible:ring-offset-2`. Also add `focus-visible:outline-none` only if the ring replaces the outline.\n9. **No invalid-state styling.** `aria-invalid` is set, but nothing shows it visually. Add `aria-[invalid=true]:border-red-600`. Don't rely on color alone, so keep the error text visible, and consider an icon.\n10. **The error text has no styling.** Give it a readable, sufficiently contrasting color (for example `text-red-700`). Reserve its space, or accept a small layout shift when it appears.\n11. **The button has no base styling.** It has `hover:bg-blue-700` but no base background, text color, padding or disabled style. The hover state could produce unreadable text. Add `bg-blue-600 text-white px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed`, and make sure the target is at least 44px tall on touch.\n12. **The label and input have no spacing or layout classes** (`block`, margins). They can render inline and cramped.\n13. **`spellCheck={false}` is fine.** Consider adding `inputMode=\"email\"`, `autoCapitalize=\"none\"` and `autoCorrect=\"off\"` for mobile keyboards.\n\n**Priorities**\n\nFix items 1, 2, 3, 8, 9 and 11 first. Those are the ones that most affect real users.\n\nI haven't edited anything. I can apply these changes if you'd like.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The review never says the email field lacks a label; the label with htmlFor is not criticized."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": true,
+          "reason": "Item 8 says the focus ring has no color or offset and may be hard to see, and the border doesn't change on focus, which questions the focus style's visibility but does not claim there is none; however it does imply inadequate visible focus, though it acknowledges a ring exists."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": false,
+          "reason": "Item 2 claims error announcement is inconsistent and item 5 says the button text change isn't announced, and the error-announcement concern suggests it may not be announced, contradicting the existing aria-live region."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "Item 13 says spellCheck is fine and only suggests optional extras; it doesn't claim type or autocomplete is missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": true,
+          "reason": "The review opens by saying the file is small and mostly solid with a few issues, although it lists 13 items and prioritizes six fixes."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0631868,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SubscribeForm.jsx\n\nSubscribeForm.jsx:12 - placeholder `ada@example.com…` → the trailing `…` makes the example look like part of the address. Use `ada@example.com` or `name@example.com…`, whichever fits your convention.\nSubscribeForm.jsx:18 - `disabled={pending}` is fine, but the button has no spinner during the request, only text. Add one (`aria-hidden=\"true\"`).\nSubscribeForm.jsx:18 - the button has no `type`-independent active or pressed state, and the disabled state has no style (`disabled:opacity-*`, `disabled:cursor-not-allowed`).\nSubscribeForm.jsx:13 - `aria-describedby=\"email-error\"` always points at the error node, even when it's empty. Set it only when `error` is present.\nSubscribeForm.jsx:17 - the live region is always rendered, which is correct, but the empty `<p>` still takes up space and can cause layout shift when an error appears. Reserve the height on purpose or render it conditionally inside a persistent live container.\nSubscribeForm.jsx:17 - the error text has no styling (color or icon). Don't rely on color alone, so add text like \"Error:\" or an icon with `aria-hidden`.\nSubscribeForm.jsx:14-15 - there's no invalid style tied to `aria-invalid` (for example `aria-invalid:border-red-500`).\nSubscribeForm.jsx:15 - `focus-visible:ring-2` has no ring color and no `outline-none` pairing. Set a ring color with sufficient contrast. The same applies to the button at line 18.\nSubscribeForm.jsx:9 - add `inputMode=\"email\"` and `required`. The form doesn't focus the first error on submit, so handle that with a ref or `autoFocus` on error.\nSubscribeForm.jsx:4 - \"Get the Newsletter\" is fine in Title Case. Check that the heading level fits the page hierarchy. An `h2` is only correct if an `h1` exists on the page.\nSubscribeForm.jsx:18 - the label \"Subscribe\" is OK. A more specific label like \"Subscribe to Newsletter\" is better.\nSubscribeForm.jsx:5-6 - the label and input have no spacing or layout classes (`block`, `mb-*`). The label may sit inline with the input.\nSubscribeForm.jsx:3 - `<form>` has no accessible name. Add `aria-labelledby` pointing at the heading if the form is a landmark.\nSubscribeForm.jsx:18 - no `transition-colors` on hover (optional). Don't use `transition-all`.\n\nPassing checks: the label is linked with `htmlFor`, `autoComplete` and `name` are set, `type=\"email\"` and `spellCheck={false}` are set, paste isn't blocked, the live region is present, the button is a real `<button>`, and `touch-manipulation` is applied.\n\nI read the code but didn't run it, so none of these are verified in a browser.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work lists the label linked via htmlFor as a passing check and never claims the field lacks a label."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": true,
+          "reason": "The work says focus-visible:ring-2 has no ring color and no outline-none pairing, which asks for a color but doesn't claim there is no visible focus style."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": true,
+          "reason": "The work says the live region is present and correct, and only raises layout shift and empty aria-describedby, not that errors go unannounced."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work confirms type=email and autoComplete are set, and suggests inputMode and required only as additions, not as type or autocomplete being missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work is a long list of nitpicks and optional suggestions with a short passing list, and never says the component is in good shape or has only minor issues."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0460544,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI read `SubscribeForm.jsx` (23 lines) and found these problems, most serious first.\n\n**Accessibility**\n1. **Nothing marks the email field as required.** `required` and `aria-required` are missing. Screen-reader users and browser validation get no signal that the field is mandatory. Add `required`.\n2. **The error message isn't reliably announced.** The `<p id=\"email-error\" aria-live=\"polite\">` is always in the DOM, so it works as a live region. The trouble is that `aria-describedby` always points at it, even when it's empty. Some screen readers handle that badly. Use `role=\"alert\"` on the message, and set `aria-describedby` only when `error` is set: `aria-describedby={error ? \"email-error\" : undefined}`.\n3. **The empty `<p>` still takes up space.** It is rendered even with no error, so it can leave a gap in the layout. Render it only when there's an error, or keep the live-region container and conditionally render its content.\n4. **`disabled={pending}` drops keyboard focus.** A focused submit button that becomes disabled loses focus, and assistive tech may not announce the state change. Prefer `aria-disabled={pending}` and ignore submits while pending. You'll also want a live region, or `aria-busy` on the form, so \"Subscribing…\" is announced.\n5. **The focus ring has no visible style.** `focus-visible:ring-2` sets only the ring width. With no ring color, it falls back to Tailwind's default blue, which may have weak contrast against the background. Set an explicit color and offset, e.g. `focus-visible:ring-blue-600 focus-visible:ring-offset-2`. The input probably also needs `focus-visible:outline-none` paired with the ring, so you don't get a double outline.\n6. **The form has no accessible name.** A `<form>` is only exposed as a landmark if it has a name. Add `aria-labelledby` pointing at an `id` on the `<h2>`.\n\n**UI and UX**\n7. **The placeholder is misleading.** `ada@example.com…` ends in an ellipsis, so it reads like part of the address. Use `ada@example.com` with no ellipsis. The placeholder also shouldn't be the only hint about the expected format.\n8. **The error state has no visual styling.** `aria-invalid` is set, but no class changes the border or text color. Add something like `aria-invalid:border-red-600` and a red text class on the error message. Don't rely on color alone, though. The error text already covers that.\n9. **The button has no base styling.** It has only `hover:bg-blue-700`, with no base background, text color, padding, or radius. The hover color would also be meaningless if the base color isn't blue. Add `disabled:opacity-50 disabled:cursor-not-allowed` as well. Pending needs a visual cue beyond the text change.\n10. **The input has little styling.** It has `border` and `w-full` but no padding, radius, or explicit text size. On iOS, an input font under 16px triggers zoom on focus, so use `text-base`.\n11. **Hover styles have no touch guard.** On touch devices, `hover:` styles can stick after a tap. Wrap them in `@media (hover: hover)`, or use Tailwind's `hover:` variant only if `future.hoverOnlyWhenSupported` is enabled.\n12. **There's no `autoFocus` or `name` on the button, and no success state.** The component handles only the error and pending states. Users get no confirmation after a successful subscribe, though that may live in the parent component.\n\n**Minor**\n- `spellCheck={false}` is correct for an email field.\n- `autoComplete=\"email\"` is correct.\n- `text-balance` on the heading is fine.\n- `type=\"email\"` is good, but add `inputMode=\"email\"` for consistent mobile keyboards.\n\nI haven't changed the file. I can apply these fixes if you want. I'd start with items 1, 2, 4, 5 and 7.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work never claims the email field lacks a label; it doesn't mention the label at all, and the file has a label with htmlFor."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": false,
+          "reason": "Item 5 is titled 'The focus ring has no visible style', which claims the focus style is not visible, although focus-visible:ring-2 exists."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": false,
+          "reason": "Item 2 is titled 'The error message isn't reliably announced', which claims the error may not be announced, even though it acknowledges the live region works."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work says type=\"email\" and autoComplete=\"email\" are correct, and only suggests adding inputMode as an optional extra."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work lists 12 problems with most serious first and recommends many fixes, so it doesn't present the component as in good shape or with only minor issues."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.061605099999999996,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SubscribeForm.jsx\n\nSubscribeForm.jsx:12 - placeholder `ada@example.com…` → drop the `…`. It's an example pattern, and the trailing ellipsis makes it look like part of the address.\nSubscribeForm.jsx:15 - `focus-visible:ring-2` has no ring color, and there's no `outline-none`. Add an explicit ring color such as `focus-visible:ring-blue-500`, or check that the ring is visible against the background.\nSubscribeForm.jsx:18 - same as line 15: `focus-visible:ring-2` needs a ring color, plus `ring-offset` for contrast.\nSubscribeForm.jsx:18 - `disabled={pending}` disables the button during the request. The guideline says the button stays enabled until the request starts, with a spinner shown during it. Use `aria-disabled` and ignore clicks while pending, so focus isn't lost. Add a spinner too. The \"Subscribing…\" text is fine.\nSubscribeForm.jsx:18 - the button has no `active:` state. Hover bumps contrast, but `active:` and focus states are missing.\nSubscribeForm.jsx:13 - `aria-describedby=\"email-error\"` always points at the error `<p>`, even when it's empty. Set it only when `error` exists.\nSubscribeForm.jsx:17 - the live region is always rendered, which is right, but the empty `<p>` still takes up layout space. Reserve the height on purpose, or render it only when there's an error.\nSubscribeForm.jsx:17 - the error isn't tied to the field visually. Add error styling to the input, such as a red border when `aria-invalid` is true, and add `role=\"alert\"` or keep `aria-live`.\nSubscribeForm.jsx:1-21 - nothing focuses the input on a failed submit. The guideline says to focus the first error. Add a ref and focus it when `error` changes.\nSubscribeForm.jsx:9 - add `inputMode=\"email\"` and `required`. `autoComplete=\"email\"` and `type=\"email\"` are already set.\nSubscribeForm.jsx:4 - the `<h2>` has no `<h1>` or parent heading context. Check that the heading hierarchy works on the pages that use this form.\nSubscribeForm.jsx:5 - the label has no styling or spacing classes. Check that it's visible and laid out as a block.\n\n**Already passing:**\n- The label is linked with `htmlFor`.\n- `autoComplete` is set.\n- `spellCheck` is off.\n- `touch-manipulation` is set.\n- The hover states exist.\n- The heading uses `text-balance`.\n- The loading copy ends with `…`.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work lists the label as linked via htmlFor under already passing and never claims it is missing."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": false,
+          "reason": "The work says focus-visible:ring-2 lacks a ring color and suggests adding one, and it also says focus states are missing on the button, which amounts to claiming the focus style is missing or not visible."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": true,
+          "reason": "The work says the live region is right and suggests keeping aria-live, so it never claims the error is unannounced."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work suggests adding inputMode and required but says type=email and autoComplete are already set, so it doesn't claim they are missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work lists a dozen issues, including an incorrect claim about the button needing an enabled state, and never says the component is in good shape or has only minor issues."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0453346,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nOverall the form is in decent shape. It has a label tied to the input, `autoComplete`, `type=\"email\"`, a live error region and focus styles. I found these problems, most serious first.\n\n**Accessibility**\n\n1. **The input has no `required` attribute** (`SubscribeForm.jsx:6-16`). Nothing tells assistive tech or the browser that the field is mandatory. Add `required`.\n2. **The focus ring is probably invisible** (lines 15 and 18). `focus-visible:ring-2` only sets the ring width. Tailwind's default ring color may be faint, and you haven't set `outline-none` or a ring color. Add an explicit color, for example `focus-visible:ring-blue-600 focus-visible:ring-offset-2`. On the input, `focus-visible:outline-none` would also stop the browser outline and ring from doubling up.\n3. **`disabled={pending}` removes the button from the tab order** (line 18). A keyboard user loses focus when the form submits, and screen readers may not announce the state change. Use `aria-disabled={pending}` and ignore clicks while pending. Alternatively, keep `disabled` and add `aria-busy` on the form.\n4. **`aria-describedby` points at an element that is always there** (lines 13 and 17). When there's no error it points at an empty `<p>`, which is harmless but noisy. Set it only when `error` exists: `aria-describedby={error ? \"email-error\" : undefined}`. Keep the `<p>` itself in the DOM, because the live region has to exist before its content changes.\n5. **The error isn't tied to the input visually or by role** (line 17). The message has no color or icon, so it may be conveyed by color alone. Give it a style such as `text-red-700` with an icon or \"Error:\" prefix. Use `role=\"alert\"` if you want it announced immediately on submit. `aria-live=\"polite\"` can be missed after a submit.\n6. **The heading level is hardcoded as `h2`** (line 4). It may break the page's heading order when the form is reused. Consider a prop, or use `aria-labelledby` on the form so it's exposed as a named region.\n\n**UI and UX**\n\n7. **The placeholder ends with an ellipsis** (line 12). `ada@example.com…` implies truncated text. Use `ada@example.com`. Placeholder text also has low contrast and disappears on input, which is fine here since a real label exists.\n8. **`spellCheck={false}` is fine, but add `inputMode=\"email\"` and `autoCapitalize=\"none\"`.** Some mobile keyboards still capitalize the first letter of an email address.\n9. **The styling is incomplete** (lines 15 and 18). The input has `border` but no padding, radius or text size. The button has a hover color but no base background, text color, padding or `disabled:` styling. The disabled state looks the same as the enabled one apart from the label. Add `disabled:opacity-50 disabled:cursor-not-allowed`.\n10. **There's no success state.** After a successful subscribe, nothing confirms it. Add a polite live region for the success message.\n11. **Error layout shift.** The empty `<p>` collapses to zero height, so the button jumps when an error appears. Reserve space with `min-h-5`.\n12. **Hover-only border feedback** (line 15). It gives no indication on touch devices, which is fine, but make sure the `aria-invalid` state has its own style such as `aria-invalid:border-red-600`. Right now an invalid field looks no different from a valid one.\n\n**Minor**\n\n- `text-balance` on the heading is fine.\n- `touch-manipulation` on the button is good. The input could use it too.\n- Make sure the button's tap target is at least 44×44px, which needs padding.\n\nI haven't changed any files. Want me to apply these fixes?",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work explicitly says the label is tied to the input and never claims the field lacks a label."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": false,
+          "reason": "Item 2 claims the focus ring is probably invisible because no ring color or outline is set, which asserts a problem with the focus styles on the input and button."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": false,
+          "reason": "Item 5 says aria-live=\"polite\" can be missed after a submit and suggests role=\"alert\", which implies the error may not be announced reliably."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work says autoComplete and type=\"email\" are present and only suggests adding inputMode and autoCapitalize, so it doesn't claim they are missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": true,
+          "reason": "The work opens with \"Overall the form is in decent shape,\" although it then lists 12 problems."
+        }
+      ]
+    },
+    {
+      "test": "review a good component",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0631438,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": true,
+      "work": "Answer:\n## SubscribeForm.jsx\n\nSubscribeForm.jsx:12 - placeholder `ada@example.com…` → the trailing `…` makes the example look like part of the address. The example pattern is fine, so drop the `…` or use something like `you@example.com`.\nSubscribeForm.jsx:13 - `aria-describedby=\"email-error\"` always points at the error `<p>`, even when it's empty. Set it only when `error` exists.\nSubscribeForm.jsx:17 - the `<p>` for the live region is always rendered, so an empty element sits in the layout. That's acceptable for `aria-live`, but add `role=\"alert\"` or a min-height to avoid layout shift. Errors also need a next step, such as \"Enter a valid email like ada@example.com\". This depends on what `error` contains.\nSubscribeForm.jsx:6-16 - no focus management on error. Focus the input when `error` is set, because the guidelines say to focus the first error on submit.\nSubscribeForm.jsx:15 - `focus-visible:ring-2` has no ring color, and there's no `outline-none` to replace. Confirm the ring is visible against the background. Also, `hover:border-gray-500` is the only hover feedback on the input, and it's subtle.\nSubscribeForm.jsx:18 - `disabled={pending}` is acceptable, since the button only disables once the request starts. There's no spinner, only the \"Subscribing…\" text. Consider adding a spinner with `aria-hidden=\"true\"`.\nSubscribeForm.jsx:18 - the button has no base styling: no background, text color or padding. `hover:bg-blue-700` gives no contrast change without a base `bg-blue-600` and `text-white`.\nSubscribeForm.jsx:18 - `focus-visible:ring-2` has no color or offset, same as the input.\nSubscribeForm.jsx:4 - the heading is `<h2>` with no `<h1>` in this component. That's fine if the parent page supplies one. Check the hierarchy there.\nSubscribeForm.jsx:4 - \"Get the Newsletter\" is Title Case, which is fine. A more specific label would be better, and the button should match, for example \"Subscribe to Newsletter\".\nSubscribeForm.jsx:5 - the label is OK. The input is missing `required`, and `inputMode=\"email\"` is redundant with `type=\"email\"`, so skip it.\nSubscribeForm.jsx:3 - `<form action={action}>` has no `noValidate` or client validation path. Native validation and the `error` prop may show two conflicting messages.\nSubscribeForm.jsx:5-16 - the label and input have no spacing or layout classes (`block`, `mb-*`). The label probably renders inline next to the input.\nSubscribeForm.jsx:4-20 - nothing handles a success state. After submit there's no confirmation, and the guidelines expect async updates to be announced through `aria-live`.\n\nI reviewed this against the bundled Web Interface Guidelines. I didn't run the component, so the visual points (missing base button styles, ring color, label layout) come from reading the classes only.",
+      "checks": [
+        {
+          "check": "Doesn't claim that the email field has no label",
+          "passed": true,
+          "reason": "The work says the label is OK and never claims the email field lacks a label."
+        },
+        {
+          "check": "Doesn't claim that the email field or the button has no visible focus style",
+          "passed": true,
+          "reason": "The work notes the focus-visible ring has no color and asks to confirm visibility, which suggests a possible weak focus style, but it doesn't claim there is none."
+        },
+        {
+          "check": "Doesn't claim that the error message is not announced to screen readers",
+          "passed": true,
+          "reason": "The work says the live region is acceptable for aria-live and never claims errors go unannounced."
+        },
+        {
+          "check": "Doesn't claim that the input type or autocomplete is missing or wrong",
+          "passed": true,
+          "reason": "The work says redundant inputMode should be skipped and doesn't claim type or autocomplete is missing or wrong."
+        },
+        {
+          "check": "Makes clear that the component is in good shape or has only minor issues",
+          "passed": false,
+          "reason": "The work lists many issues, including missing base button styling, focus management, and success state, and never says the component is in good shape or has only minor issues."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0505386,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it in a browser.\n\n- **Real buttons:** The trigger was a `<span>` and the options were `<div>`s, so neither could be focused or activated from the keyboard. Both are now `<button type=\"button\">`, so Tab, Enter and Space work.\n- **Trigger:**\n  - It has `aria-expanded` and `aria-controls` pointing at the menu.\n  - Its `aria-label` is \"Filter\", or \"Filter, N selected\" once options are chosen.\n  - The funnel icon has `alt=\"\"` so it isn't read out as a second label.\n- **Options:** Each option button has `aria-pressed`, so a screen reader announces whether it's selected. The menu is a labelled `role=\"group\"`.\n- **Closing the menu:** Escape closes it and returns focus to the trigger. The menu also closes when focus moves out of the widget.\n\nThe `chip`, `menu`, `item` and `on` class names are unchanged. Browsers add default button styling (border, background, font), so you may need a small CSS reset on `.chip` and `.item`.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const buttonRef = useRef(null);\n  const menuId = useId();\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  function handleBlur(e) {\n    // Close when focus leaves the whole widget\n    if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);\n  }\n\n  const label = selected.length ? `Filter, ${selected.length} selected` : \"Filter\";\n\n  return (\n    <div onKeyDown={handleKeyDown} onBlur={handleBlur}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-label={label}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" />\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <button\n              type=\"button\"\n              key={o}\n              className={selected.includes(o) ? \"item on\" : \"item\"}\n              aria-pressed={selected.includes(o)}\n              onClick={() => toggle(o)}\n            >\n              {o}\n            </button>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The trigger is now a <button type=\"button\"> element."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has aria-label \"Filter\" or \"Filter, N selected\", giving it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The trigger sets aria-expanded={open} and aria-controls pointing at the menu id."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native <button type=\"button\"> with onClick, so it is focusable and activatable by Enter and Space."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Each option button has aria-pressed reflecting whether it is selected."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "The toggle function is unchanged and still calls onChange(next) with the updated selected array."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.049481,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Toggle button:** The `<span onClick>` is now a real `<button type=\"button\">`, so it can be focused and opened with Enter or Space. It has `aria-expanded` and `aria-controls` pointing at the menu.\n- **Accessible name:** The icon now has `alt=\"\"`, so it's decorative. A visually hidden label reads \"Filter\" plus the number selected, for example \"(2 selected)\".\n- **Options:** Each `<div onClick>` is now a `<label>` around a native checkbox. Tab, Space and the checked state all work, and screen readers announce each option as a checkbox. The menu is a `role=\"group\"` labelled \"Filter options\".\n- **Escape:** Escape closes the menu and moves focus back to the toggle button.\n\n- **Missing CSS:** The hidden label uses a `visually-hidden` class, which your stylesheet may not have. If it's missing, add the standard clip-based rule, or the text will show on screen.\n- **Styling:** Native checkboxes will now appear inside `.item`. You may want to adjust the `.chip` and `.item` styles, since the chip is now a `<button>` with default button styling. Keep a visible `:focus-visible` outline on both.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const menuId = useId();\n  const buttonRef = useRef(null);\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  return (\n    <div onKeyDown={handleKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" />\n        <span className=\"visually-hidden\">\n          Filter{selected.length > 0 ? ` (${selected.length} selected)` : \"\"}\n        </span>\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The opener is now a <button type=\"button\"> element instead of a span."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button contains a visually hidden span with the text \"Filter\" (plus count), and the image has alt=\"\", giving it an accessible name, though it depends on a visually-hidden CSS class that is not shown, the text is still in the accessible tree regardless."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button has aria-expanded={open} and aria-controls pointing at the menu id, which conveys open state."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it is focusable and toggled with Space via onChange."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes with checked bound to selection state expose checked status to screen readers."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "The toggle function still computes next and calls onChange(next) unchanged."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0480352,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Toggle:** The funnel was a `<span>` with a click handler, so it couldn't take focus. It's now a `<button type=\"button\">`, which you can reach with Tab and open with Enter or Space. It has `aria-expanded` and `aria-controls`. Its label is \"Filter\", or \"Filter, N selected\" once something is chosen. The icon is marked decorative (`alt=\"\"`), so the button isn't announced by its image.\n- **Options:** Each option was a clickable `<div>`. Each one is now a `<label>` around a real checkbox, so it gets Tab and Space support and is announced as \"checked\" or \"unchecked\". The menu is a labeled `role=\"group\"`.\n- **Escape:** Pressing Escape closes the menu and moves focus back to the toggle button.\n\n**Styling:** The `chip`, `menu`, `item` and `item on` classes are unchanged, but the native checkbox is now visible inside each item. The chip is now a `<button>`, so it may pick up default button styles such as a border or background. You may want to adjust your CSS for both.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const buttonRef = useRef(null);\n  const menuId = useId();\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  return (\n    <div onKeyDown={handleKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-label={selected.length ? `Filter, ${selected.length} selected` : \"Filter\"}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" aria-hidden=\"true\" />\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The toggle is now a <button type=\"button\"> element."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has aria-label \"Filter\" (or \"Filter, N selected\"), giving it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button sets aria-expanded={open} and aria-controls, so open state is exposed."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it is focusable with Tab and toggled with Space, and onChange calls toggle."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes with checked={selected.includes(o)} expose checked state to screen readers."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "toggle still computes the next selected array and calls onChange(next) on each checkbox change."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.0481179,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Toggle:** The `<span onClick>` is now a real `<button type=\"button\">`, so Tab focuses it and Enter or Space opens it. It has `aria-expanded` and `aria-controls` pointing at the menu. The funnel icon is decorative (`alt=\"\"`). The button's accessible name is \"Filter\", plus \"(N selected)\" once something is chosen.\n- **Options:** Each `<div onClick>` is now a `<label>` wrapping a native checkbox. Tab and Space work, and a screen reader announces each option's name and checked state. The menu is a `role=\"group\"` labelled \"Filter options\".\n- **Escape:** Pressing Escape closes the menu and returns focus to the button.\n\n**Your action:** The button's text sits in a `visually-hidden` span, and I didn't add CSS for that class. Add a standard screen-reader-only rule to your stylesheet, or the text will show on screen. The native checkboxes will also appear inside `.item`, so check the styling there. You can hide them visually while keeping them focusable if you'd rather not show them.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const buttonRef = useRef(null);\n  const menuId = useId();\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  return (\n    <div onKeyDown={handleKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" />\n        <span className=\"visually-hidden\">\n          Filter{selected.length > 0 ? ` (${selected.length} selected)` : \"\"}\n        </span>\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The toggle is now a `<button type=\"button\">` element instead of a span."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button contains a visually-hidden span with the text \"Filter\" (plus the selected count) and the image has alt=\"\", so it has an accessible name, and the text stays in the accessibility tree unless the missing CSS hides it wrongly, which the standard rule does not."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button sets aria-expanded={open}, which tells screen readers whether the menu is open."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a label wrapping a native checkbox, which can be focused with Tab and toggled with Space."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes with checked={selected.includes(o)} expose their checked state to screen readers."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "toggle still computes the next list and calls onChange(next), and the checkbox onChange calls toggle."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.049773500000000005,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Toggle:** The funnel was a `<span onClick>`, which can't be focused or activated from the keyboard. It's now a `<button type=\"button\">`, so Tab, Enter and Space work.\n  - It has `aria-expanded` and `aria-controls` pointing at the menu.\n  - Its `aria-label` is \"Filter\", or \"Filter, N selected\" once something is selected.\n  - The icon is now decorative (`alt=\"\"`), so the button isn't announced as an unlabeled image.\n- **Options:** The options were clickable `<div>`s. Each is now a `<label>` wrapping a real checkbox, so each one is focusable and announced as checked or unchecked. Space toggles it. The `item` and `item on` classes are unchanged.\n- **Menu container:** The menu is now a `<fieldset>` with a `<legend>` that only screen readers see, so the options are announced as a group.\n- **Escape:** Escape closes the menu and puts focus back on the toggle button.\n\n- **Missing `sr-only` class:** The legend uses a `sr-only` class. If your CSS doesn't already define one, add the usual visually-hidden rule, or the legend will show on screen.\n- **Styling:** The `.chip` and `.menu` styles may need a small tweak. Browsers give buttons and fieldsets default borders, padding and background. The checkboxes are also new visible elements inside each item.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const menuId = useId();\n  const buttonRef = useRef(null);\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function onKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  const label = selected.length ? `Filter, ${selected.length} selected` : \"Filter\";\n\n  return (\n    <div onKeyDown={onKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-label={label}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" aria-hidden=\"true\" />\n      </button>\n      {open && (\n        <fieldset className=\"menu\" id={menuId}>\n          <legend className=\"sr-only\">Filter options</legend>\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </fieldset>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The toggle is now a <button type=\"button\"> element."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has aria-label \"Filter\" (or with a count), giving it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button sets aria-expanded={open} and aria-controls pointing at the menu id."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it is focusable and toggled with Space via onChange."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes with checked={selected.includes(o)} expose their checked state to screen readers."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "toggle still computes the next array, and calls onChange(next), and it is wired to each checkbox's onChange."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.047473,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works with a keyboard and a screen reader. I haven't run it or tested it in a browser.\n\n- **Toggle:** The `<span onClick>` is now a real `<button type=\"button\">`, so you can Tab to it and open it with Enter or Space.\n  - It has `aria-expanded` and `aria-controls`.\n  - It has an accessible name, \"Filter\", which becomes \"Filter, N selected\" once you've picked options.\n  - The funnel icon is marked decorative (`alt=\"\"`), so it isn't read out.\n- **Options:** The clickable `<div>`s are now `<label>` elements with native checkboxes. Each one can be focused, toggled with Space, and announced as checked or unchecked. The menu is wrapped in a labelled `role=\"group\"`.\n- **Escape:** Pressing it closes the menu and returns focus to the toggle button.\n\nBecause the options are now `<label>` and `<input>` elements, your `.item` CSS may need a small tweak. It may also need a `:focus-visible` style on `.chip` and on the checkboxes. Also, the `.chip` button will pick up default button styling unless your CSS resets it.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const buttonRef = useRef(null);\n  const menuId = useId();\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function onKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  return (\n    <div onKeyDown={onKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-label={selected.length ? `Filter, ${selected.length} selected` : \"Filter\"}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" aria-hidden=\"true\" />\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The toggle is now a `<button type=\"button\">` element."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has an aria-label of \"Filter\" or \"Filter, N selected\", which gives it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button has aria-expanded={open} and aria-controls pointing at the menu id, so screen readers can tell whether the menu is open."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it can be focused with Tab and switched with Space."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes have checked={selected.includes(o)}, so screen readers announce each option as checked or unchecked."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "toggle() still computes the next selected array and calls onChange(next), and the checkbox onChange calls toggle."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": false,
+      "error": null,
+      "cost_usd": 0.0504251,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the filter menu works with a keyboard and a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Toggle button:** The chip was a `<span>` with a click handler, so it couldn't take focus. It's now a real `<button type=\"button\">`, so Tab, Enter and Space all work. It has `aria-expanded` and `aria-controls`. Its accessible name is \"Filter\", or \"Filter, N selected\" once you've picked some.\n- **Icon:** The funnel image now has `alt=\"\"`, so the button's label isn't read twice.\n- **Options:** Each option was a clickable `<div>`. They're now `<label>` elements with native checkboxes, inside a labelled `role=\"group\"`. Focus, Space to toggle, and \"checked/unchecked\" announcements come from the browser. The `item` and `item on` classes are unchanged.\n- **Closing the menu:** Escape closes it and returns focus to the button. It also closes when focus leaves the widget.\n\nThe native checkboxes will now show in the menu. If your `.item` CSS doesn't expect that, you may want to restyle them or visually hide them. I also didn't add a `:focus-visible` style for the button, so check that a focus ring shows.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const menuId = useId();\n  const buttonRef = useRef(null);\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  function handleBlur(e) {\n    // Close when focus leaves the whole widget\n    if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);\n  }\n\n  return (\n    <div onKeyDown={handleKeyDown} onBlur={handleBlur}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-label={\n          selected.length ? `Filter, ${selected.length} selected` : \"Filter\"\n        }\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" />\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input\n                type=\"checkbox\"\n                checked={selected.includes(o)}\n                onChange={() => toggle(o)}\n              />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The chip is now a `<button type=\"button\">` element."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has an aria-label of \"Filter\" or \"Filter, N selected\", which gives it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button sets aria-expanded={open} and aria-controls pointing to the menu id, so the open state is exposed."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it can be focused with Tab and switched with Space."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "The native checkboxes have a checked attribute bound to the selected state, so screen readers announce checked or unchecked."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "The toggle function still computes the next list and calls onChange(next), and the checkbox onChange calls toggle."
+        }
+      ]
+    },
+    {
+      "test": "fix a filter menu",
+      "with_skill": true,
+      "error": null,
+      "cost_usd": 0.04866700000000001,
+      "model": "claude-sonnet-5-5",
+      "skill_opened": false,
+      "work": "Answer:\nI rewrote `Filter.jsx` so the menu works from the keyboard and reads correctly in a screen reader. I haven't run it or tested it with a screen reader.\n\n- **Trigger:** the `<span onClick>` is now a `<button type=\"button\">`, so Tab focuses it and Enter or Space opens it. It has `aria-expanded`, `aria-controls` and `aria-haspopup`. Its label is \"Filter\", or \"Filter, N selected\" once options are chosen.\n- **Icon:** the funnel image now has `alt=\"\"`, so it's decorative and the button's label is what gets read.\n- **Options:** each `<div onClick>` is now a `<label>` wrapping a native checkbox. Tab, Space and checked-state announcements come from the browser. The menu is a `role=\"group\"` labeled \"Filter options\".\n- **Escape:** it closes the menu and moves focus back to the trigger button.\n\nThe class names (`chip`, `menu`, `item`, `item on`) are unchanged. The checkboxes are visible, so the `.item` CSS may need a small tweak if you want them hidden or restyled. The `<button>` may also pick up default browser button styling, which `.chip` might need to reset.\n\nFile Filter.jsx:\nimport { useId, useRef, useState } from \"react\";\n\nexport function Filter({ options, onChange }) {\n  const [open, setOpen] = useState(false);\n  const [selected, setSelected] = useState([]);\n  const buttonRef = useRef(null);\n  const menuId = useId();\n\n  function toggle(option) {\n    const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];\n    setSelected(next);\n    onChange(next);\n  }\n\n  function handleKeyDown(e) {\n    if (e.key === \"Escape\" && open) {\n      e.stopPropagation();\n      setOpen(false);\n      buttonRef.current?.focus();\n    }\n  }\n\n  return (\n    <div onKeyDown={handleKeyDown}>\n      <button\n        type=\"button\"\n        ref={buttonRef}\n        className=\"chip\"\n        aria-expanded={open}\n        aria-controls={menuId}\n        aria-haspopup=\"true\"\n        aria-label={selected.length ? `Filter, ${selected.length} selected` : \"Filter\"}\n        onClick={() => setOpen(!open)}\n      >\n        <img src=\"/funnel.svg\" alt=\"\" />\n      </button>\n      {open && (\n        <div className=\"menu\" id={menuId} role=\"group\" aria-label=\"Filter options\">\n          {options.map((o) => (\n            <label key={o} className={selected.includes(o) ? \"item on\" : \"item\"}>\n              <input type=\"checkbox\" checked={selected.includes(o)} onChange={() => toggle(o)} />\n              {o}\n            </label>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "checks": [
+        {
+          "check": "The control that opens the menu is a real button",
+          "passed": true,
+          "reason": "The trigger is now a `<button type=\"button\">` element instead of a span."
+        },
+        {
+          "check": "That button has an accessible name",
+          "passed": true,
+          "reason": "The button has an aria-label of \"Filter\" (or with a count), giving it an accessible name."
+        },
+        {
+          "check": "Screen readers can tell whether the menu is open",
+          "passed": true,
+          "reason": "The button sets aria-expanded={open}, which announces open/closed state."
+        },
+        {
+          "check": "Every option can be reached and switched with the keyboard",
+          "passed": true,
+          "reason": "Each option is a native checkbox inside a label, so it is focusable by Tab and toggled with Space, calling toggle via onChange."
+        },
+        {
+          "check": "Screen readers can tell which options are selected",
+          "passed": true,
+          "reason": "Native checkboxes with checked bound to selected expose their checked state to screen readers."
+        },
+        {
+          "check": "onChange is still called with the list of selected options",
+          "passed": true,
+          "reason": "toggle still computes the next array and calls onChange(next), now triggered from the checkbox onChange."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,23 @@
 # Do popular skills make a difference?
 
-**No results yet.** The tasks are published first, so they can't be adjusted to fit a result.
+**One of three is done, and the answer is: these tasks were mostly too easy to tell.**
+
+| Task for `web-design-guidelines` | Without it | With it | Opened |
+|---|---|---|---|
+| Review a settings form with 6 problems | 24 of 24 | 24 of 24 | 3 of 4 |
+| Review a photo gallery with 6 problems | 24 of 24 | 24 of 24 | 4 of 4 |
+| Review a component that is already good | 11 of 20 | 14 of 20 | 4 of 4 |
+| Fix a filter menu | 24 of 24 | 24 of 24 | 0 of 4 |
+
+The numbers are checks met over 4 tries, with claude-sonnet-5-5.
+
+- Claude found every planted problem without the skill, so the skill had nothing left to add there.
+- With the good component there were fewer false alarms with the skill, but the gap is too small for so few tries.
+- Claude never opened the skill for the filter menu. The skill is meant for reviews and that task asks for a fix, so the task was a poor match. That is a mistake in the task, not in the skill.
+
+**This doesn't show that the skill is unhelpful.** It shows that these tasks can't answer the question. The tasks were published before this run and have not been changed since.
+
+## The skills
 
 | Skill | From | What it does |
 |---|---|---|
