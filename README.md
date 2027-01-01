@@ -23,16 +23,10 @@ git clone https://github.com/erenkya/keep-or-cut
 cd keep-or-cut
 ```
 
-**2. See your skills** (free)
+**2. Try it with the two example skills**
 
 ```
-python3 keep_or_cut.py list
-```
-
-**3. Check one**
-
-```
-python3 keep_or_cut.py check my-skill
+python3 keep_or_cut.py run --skills examples/skills --out examples/demo
 ```
 
 It tells you how many Claude calls it will make and waits for your yes. At the end you get a table like this one:
@@ -43,6 +37,16 @@ It tells you how many Claude calls it will make and waits for your yes. At the e
 | release-notes | 36% | 82% | 4 of 4 | **KEEP** |
 
 This is a real result, from the two example skills in this repo. Claude can already spell, so a skill for that adds nothing. It can't guess a team's own rules for release notes, so that skill helps. All answers are in [examples/demo/results](examples/demo/results).
+
+**3. Check your own skills**
+
+```
+python3 keep_or_cut.py list              # shows your skills, free
+python3 keep_or_cut.py check my-skill    # writes the tasks, then runs them
+```
+
+> [!NOTE]
+> `check` is new. Running tasks and judging them has been used with real skills, but letting the Writer create the tasks has so far only been tested with a stand-in for Claude. If something looks wrong, please [open an issue](https://github.com/erenkya/keep-or-cut/issues).
 
 keep-or-cut never deletes or changes a skill. That stays your decision.
 
