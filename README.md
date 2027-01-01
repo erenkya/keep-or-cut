@@ -56,10 +56,10 @@ Four agents share the work. Each one is a separate Claude Code session with one 
 
 | Agent | Its job | What it gets | What it doesn't get |
 |---|---|---|---|
-| ✏️ **Writer** | Writes the test tasks and a checklist for each | The skill's main file | Any tools |
-| 🔨 **Worker A** | Does the task without the skill | The task and its files | The skill |
-| 📖 **Worker B** | Does the same task with the skill | The task, its files and the skill | Your other skills |
-| ⚖️ **Judge** | Goes through the checklist, one piece of work at a time | The task, the starting files, the finished work and the checklist | Whether the skill was there |
+| **Writer** | Writes the test tasks and a checklist for each | The skill's main file | Any tools |
+| **Worker A** | Does the task without the skill | The task and its files | The skill |
+| **Worker B** | Does the same task with the skill | The task, its files and the skill | Your other skills |
+| **Judge** | Goes through the checklist, one piece of work at a time | The task, the starting files, the finished work and the checklist | Whether the skill was there |
 
 **Why four?** If one Claude did everything, it would know which answer had the skill and could favor it. Splitting the work keeps the comparison fair.
 
